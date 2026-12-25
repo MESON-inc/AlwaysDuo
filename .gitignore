@@ -1,0 +1,7 @@
+node_modules/
+app/dist/
+.DS_Store
+.env
+.env.*
+# Written by the app when it registers the skill on Windows.
+skill/asobolink-play-together/scripts/asobolink.cmd

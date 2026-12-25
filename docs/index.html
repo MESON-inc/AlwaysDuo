@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AsoboLink: いつものゲームを、AIと一緒に</title>
+  <meta name="description" content="遊んでいるゲームの画面を AI に見せて、話しながら一緒に遊べる無料のアプリです。Windows と Mac に対応しています。">
+  <meta property="og:title" content="AsoboLink: いつものゲームを、AIと一緒に">
+  <meta property="og:description" content="遊んでいるゲームの画面を AI に見せて、話しながら一緒に遊べる無料のアプリです。">
+  <meta property="og:image" content="https://meson-inc.github.io/AsoboLink/img/og.jpg">
+  <meta property="og:url" content="https://meson-inc.github.io/AsoboLink/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://meson-inc.github.io/AsoboLink/">
+  <link rel="alternate" hreflang="ja" href="https://meson-inc.github.io/AsoboLink/">
+  <link rel="alternate" hreflang="en" href="https://meson-inc.github.io/AsoboLink/en/">
+  <link rel="icon" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+2:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap top">
+    <img src="img/icon.png" alt="">
+    <strong>AsoboLink</strong>
+    <a href="#start">はじめかた</a>
+    <a href="en/" lang="en" hreflang="en">English</a>
+  </div>
+  <div class="wrap pitch">
+    <h1>いつものゲームを、<br>AIと一緒に。</h1>
+    <p>AsoboLink は、遊んでいるゲームの画面を AI に見せるアプリです。隣に座った友だちのように、同じ画面を見ながら話せます。</p>
+    <!-- Supported AIs are named here and in the list under #start. -->
+    <p>対応している AI は dots です。無料で使え、ゲームには何も追加しません。</p>
+    <div class="get">
+      <a class="button" href="https://github.com/MESON-inc/AsoboLink/releases/latest/download/AsoboLink-Windows-x64.zip">Windows 版をダウンロード<small>x64</small></a>
+      <a class="button" href="https://github.com/MESON-inc/AsoboLink/releases/latest/download/AsoboLink-macOS-arm64.zip">Mac 版をダウンロード<small>Apple Silicon</small></a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="talk">
+    <div class="wrap">
+      <h2>見ているから、話が通じる</h2>
+      <p class="lead">状況を言葉で説明しなくても大丈夫です。AI は共有された画面を見て答えます。</p>
+      <div class="scene">
+        <figure>
+          <img src="img/app-ja.png" width="1080" height="688" alt="AsoboLink の画面。左にゲームのプレビュー、右に共有するウィンドウと見守り設定がある">
+          <figcaption>AsoboLink の画面です。映っているゲームは説明用のイラストです。</figcaption>
+        </figure>
+        <dl class="lines">
+          <dt>あなた</dt>
+          <dd>「ゲーム一緒にやろ！」</dd>
+          <dd class="how">この一言で、AI が画面を見始めます。</dd>
+          <dt>あなた</dt>
+          <dd>「いまの、どこで落ちた？」</dd>
+          <dd class="how">AI は最大 15 秒前までのコマを振り返れます。</dd>
+          <dt>あなた</dt>
+          <dd>「このカード、なんて書いてある？」</dd>
+          <dd class="how">細かい文字は、その場面だけ高画質で見直します。</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <h2>はじめかた</h2>
+      <p class="lead">ゲームをする PC で、一度だけ準備します。</p>
+      <ol class="steps">
+        <li><div>
+          <h3>AI をゲーム用の PC につなぐ</h3>
+          <p>対応している AI に、この PC の操作を許可します。</p>
+          <ul>
+            <li>dots: ChatGPT の Plus、Pro、Business、Enterprise で使えます（2026 年 12 月時点）。最新の情報は <a href="https://openai.com/index/introducing-dots/">OpenAI の案内（英語）</a>をご覧ください。</li>
+          </ul>
+        </div></li>
+        <li><div>
+          <h3>AsoboLink を開く</h3>
+          <div class="os">
+            <div>
+              <h4>Windows</h4>
+              <p>ZIP をすべて展開し、<code>AsoboLink.exe</code> を開きます。「Windows によって PC が保護されました」と出たら、「詳細情報」から「実行」を選びます。</p>
+            </div>
+            <div>
+              <h4>Mac</h4>
+              <p><code>AsoboLink.app</code> を「アプリケーション」に移してから開きます。止められたら、「システム設定」の「プライバシーとセキュリティ」で「このまま開く」を選びます。画面収録も許可してください。</p>
+            </div>
+          </div>
+          <p>警告が出ることがあるのは、Windows 版に発行元の署名がなく、Mac 版が Apple の公証を受けていないためです。ファイルが本物かどうかは、<a href="https://github.com/MESON-inc/AsoboLink/releases/latest">配布ページ</a>の SHA-256 で確かめられます。</p>
+        </div></li>
+        <li><div>
+          <h3>「スキルを登録」を押す</h3>
+          <p>AI が AsoboLink の使い方を読めるようになります。登録だけでは画面は共有されません。登録したあとは、アプリの場所を変えないでください。</p>
+        </div></li>
+        <li><div>
+          <h3>ゲームを選んで「共有を開始」を押す</h3>
+          <p>ゲームはウィンドウ表示かボーダーレス表示で起動します。プレビューで映るものを確かめてから共有し、AI に「ゲーム一緒にやろ！」と話しかけてください。</p>
+        </div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="share">
+    <div class="wrap">
+      <h2>見せるのは、選んだウィンドウだけ</h2>
+      <div class="pair">
+        <div>
+          <h3>AI に見えるもの</h3>
+          <ul class="plain">
+            <li>選んだウィンドウに映っている映像</li>
+            <li>あなたが入力したゲーム名</li>
+          </ul>
+          <p class="lead">AI が開いた画像は、AI との会話に含まれます。通知やチャット、個人情報が映っていないか、共有の前に確かめてください。</p>
+        </div>
+        <div>
+          <h3>AsoboLink がしないこと</h3>
+          <ul class="plain">
+            <li>ゲームの操作</li>
+            <li>音声の取得</li>
+            <li>ゲームのメモリの読み取りや、ファイルの追加</li>
+            <li>ほかのウィンドウや、デスクトップ全体の撮影</li>
+            <li>AsoboLink のサーバーへの送信（サーバーはありません）</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>困ったとき</h2>
+      <div class="answers">
+        <details>
+          <summary>どの AI で使えますか？</summary>
+          <p><a href="#start">はじめかた</a>に載せている AI に対応しています。そのほかの AI も、同じ PC でスキルを読み、コマンドを実行し、画像を開けるなら動く可能性がありますが、確認していません。</p>
+        </details>
+        <details>
+          <summary>どのゲームでも使えますか？</summary>
+          <p>ウィンドウ表示かボーダーレス表示のゲームで使えます。排他フルスクリーンのゲームや、画面の撮影を防いでいるゲームは、黒い画面になることがあります。</p>
+        </details>
+        <details>
+          <summary>AI が反応しません</summary>
+          <p>AsoboLink の表示が「共有中」になっているか確かめてください。スキルを登録した直後は、新しい会話で話しかけると認識されることがあります。</p>
+        </details>
+        <details>
+          <summary>AI の反応が遅れます</summary>
+          <p>「見守り設定」で「速度優先」を選ぶと、AI が画面を見る間隔が短くなります。会話の内容や、AI が画像を読む時間によっても変わります。</p>
+        </details>
+        <details>
+          <summary>やめるときは？</summary>
+          <p>「共有を停止」を押すか、AsoboLink を閉じます。AI との連携もやめる場合は、「スキル登録済み」から登録を解除して、アプリを削除してください。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="dev">
+    <div class="wrap">
+      <h2>開発者の方へ</h2>
+      <p>ソースコードは <a href="https://github.com/MESON-inc/AsoboLink">GitHub</a> で公開しています。不具合の報告や提案は <a href="https://github.com/MESON-inc/AsoboLink/issues">Issues</a> へお寄せください。</p>
+      <p>AI がゲームの状態を受け取り、操作もできるようになる Unity SDK を準備しています。</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>© 2026 <a href="https://meson.tokyo">MESON, Inc.</a> <a href="https://github.com/MESON-inc/AsoboLink/blob/main/LICENSE">MIT License</a></p>
+    <p>AsoboLink は OpenAI の製品ではなく、OpenAI との提携や承認を示すものではありません。ChatGPT と dots は OpenAI のサービスです。</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "asobolink",
+  "productName": "AsoboLink",
+  "version": "0.1.0",
+  "description": "Share a game window with an AI assistant on the same PC and play together",
+  "author": "MESON, Inc.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.mjs\"",
+    "package": "node package.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

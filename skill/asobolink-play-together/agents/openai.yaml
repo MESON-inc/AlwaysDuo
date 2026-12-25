@@ -1,0 +1,4 @@
+interface:
+  display_name: "AsoboLink: play together"
+  short_description: "Watch the game I am playing and talk with me / ゲーム画面を見ながら一緒に遊ぶ"
+  default_prompt: "$asobolink-play-together Let's play a game together! / ゲーム一緒にやろ！"
