@@ -1,7 +1,7 @@
 import { drawLandscape } from "./scenery.js";
 import { setup } from "./setup.js";
 import { WindowHistory, current, fit } from "./grid.js";
-import { captureSettings, presets } from "./settings.js";
+import { captureSettings, cleanTitle, presets } from "./settings.js";
 import { put, startLanguage } from "./i18n.js";
 
 const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map(el => [el.id, el]));
@@ -108,7 +108,7 @@ async function preview() {
   mode("loading");
   notice("opening");
   try {
-    await bridge.select(option.value, option.textContent);
+    await bridge.select(option.value);
     if (gen !== generation) return;
     const result = await navigator.mediaDevices.getDisplayMedia({
       video: { frameRate: { ideal: settings.fps, max: settings.fps }, width: { ideal: 1280, max: 1280 }, height: { ideal: 1280, max: 1280 } },
@@ -125,7 +125,7 @@ async function preview() {
       if (gen === generation) notice("paused", true);
     });
     track.addEventListener("unmute", () => {
-      if (gen === generation && !session) notice("resumedPreview");
+      if (gen === generation) notice(session ? "resumed" : "resumedPreview");
     });
     ui.preview.srcObject = stream;
     mode("loading");
@@ -207,8 +207,7 @@ async function begin() {
 ui.refresh.onclick = () => refresh();
 ui.windows.onchange = () => {
   const title = ui.windows.value ? ui.windows.selectedOptions[0].textContent : "";
-  ui.title.value = title.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, " ")
-    .trim().slice(0, 100).replace(/[\ud800-\udbff]$/, "");
+  ui.title.value = cleanTitle(title);
   mode("pick");
   notice(ui.title.value ? "titleReady" : "titleEmpty");
 };

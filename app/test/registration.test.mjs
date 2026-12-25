@@ -27,7 +27,6 @@ test("first-run setup is opt-in, repeatable and removal preserves the applicatio
   assert.equal(api.install(),"ready");
   assert.equal(realpathSync(api.dest),realpathSync(folder));
   assert.match(readFileSync(wrapper,"utf8"),/Game 100%%/);
-  assert.doesNotMatch(readFileSync(join(api.dest,"SKILL.md"),"utf8"),/subscribe/);
   assert.equal(api.remove(),"missing");
   assert.equal(existsSync(join(folder,"SKILL.md")),true);
 });

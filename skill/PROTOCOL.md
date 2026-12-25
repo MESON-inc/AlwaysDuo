@@ -5,7 +5,7 @@ The CLI is short-lived: every command connects, asks, prints one JSON object and
 
 ## Files
 
-Sharing creates `~/.asobolink/sessions/window-SESSION/`. `ASOBOLINK_SESSIONS` changes the parent folder.
+Sharing creates `~/.asobolink/sessions/window-SESSION/`. `ASOBOLINK_SESSIONS` changes the parent folder. It is meant for tests: choose a folder only this user can open.
 
 | File | Content |
 | --- | --- |
@@ -13,7 +13,7 @@ Sharing creates `~/.asobolink/sessions/window-SESSION/`. `ASOBOLINK_SESSIONS` ch
 | `access.key` | 64 hex characters, new for every session. Never print or log it |
 
 The folder is private to the user (mode 0700, or an ACL with only the current SID on Windows).
-Both files are removed when sharing stops. Other programs of the same user are trusted.
+Both files are removed when sharing stops, or at the next start if the app was killed. Other programs of the same user are trusted.
 
 The CLI saves pictures in `.client/images` and removes its own files older than 15 minutes at the next capture.
 `share-diagnostics.jsonl` holds the time, a reason code and a failure count. It never holds pictures, titles or paths.
@@ -33,7 +33,7 @@ A wrong key closes the connection without a reply.
 | `image FRAME` | JPEG of that frame |
 | `replay ID MS` | Ask for a sheet of up to 9 frames, then `image replay-ID`. `busy` while another one is being made |
 | `attach VIEWER`, `current`, `leave VIEWER` | Change, read or release the one active viewer |
-| `watch TICKET VIEWER` | Start a watch. It cancels the previous one |
+| `watch TICKET VIEWER` | Start a watch. It cancels the previous one. `cancelled` if VIEWER is not the active one |
 | `check TICKET VIEWER` | `ok` or `cancelled`. `-` checks the viewer only |
 | `next VIEWER TICKET` | When the next capture is due, as JSON, or `cancelled` |
 | `latest VIEWER TICKET NONCE` | `pending`, `expired`, `cancelled`, or a fresh capture |

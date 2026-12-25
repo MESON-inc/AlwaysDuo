@@ -21,7 +21,7 @@ Use the same command for everything below. It prints one JSON object.
 
 1. Run `join`. If the player named a game, run `discover` first and use `join ID` for the one that matches.
 2. `choose` or `not_found`: ask which of the listed games to join. `offline`: nothing is shared yet. Ask the player to open AsoboLink, choose the game window, press "Open preview" (「プレビューを開く」) and then "Start sharing" (「共有を開始」). Run `join` again when they are ready. You cannot do these steps for them. Never join a different game on your own.
-3. `live`: open the JPEG at `image.path` with an image viewer on the same PC, then say one short thing you can actually see. A path alone does not mean you have seen it. If `image` is null, run `observe` once more before you ask the player to check AsoboLink. If you cannot open images, say so once, stop with `stop`, and do not pretend to watch.
+3. `live`: open the JPEG at `image.path` with your own image viewing tool, so that you see it yourself. Then say one short thing you can actually see. A path alone does not mean you have seen it. If `image` is null, run `observe` once more before you ask the player to check AsoboLink. If you cannot open images, say so once, stop with `stop`, and do not pretend to watch.
 
 ## Keep watching
 

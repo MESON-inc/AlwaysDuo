@@ -45,13 +45,17 @@ export async function openSession(dir) {
     const start=Date.now()
     const until=performance.now()+2600
     const asked=await peer.ask(high?'detail':'look').catch(()=>null)
-    let p=initial
+    let p=asked?initial:await read()
     while(true){
       if(!await keep())return {status:'cancelled'}
       if(p.status)return p
       const shot=p.shots.findLast(s=>s.high===high && validTime(s.at) && s.at>=start &&
         natural(s.frame) && s.frame>initial.state.frame && s.state?.frame===s.frame)
       const path=shot && await localImage(shot.frame)
+      if(imageFailure){
+        const now=await read()
+        if(now.status)return now
+      }
       if(path || imageFailure || !asked || performance.now()>=until){
         const value=snapshot(p,status)
         if(path)return {...value,imageState:shot.state,image:{path,frame:shot.frame,width:shot.width,height:shot.height,
@@ -67,7 +71,7 @@ export async function openSession(dir) {
   async function replay(initial,ms,keep){
     const id=randomUUID().replaceAll('-','')
     const reply=await peer.ask('replay '+id+' '+ms).catch(()=>null)
-    if(reply?.toString()!=='ok')return {status:reply?'busy':'unavailable',image:null}
+    if(reply?.toString()!=='ok')return {status:reply?.length?'busy':'unavailable',image:null}
     const until=performance.now()+2500
     do{
       if(!await keep())return {status:'cancelled'}

@@ -59,7 +59,7 @@ async function joinGame(id){
   const previous=await active()
   if(text(await source.peer.ask('attach '+key).catch(()=>null))!=='ok')return {status:'offline'}
   if(previous && previous.id!==choice.id)await release(previous)
-  const keep=async()=>text(await source.peer.ask('current').catch(()=>null))===key
+  const keep=async()=>text(await source.peer.ask('check - '+key).catch(()=>null))!=='cancelled'
   const value=await source.capture(p,'live',keep)
   if(value.status!=='live')return value
   await received(source.peer,key,value)

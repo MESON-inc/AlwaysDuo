@@ -3,7 +3,7 @@
 import { captureSettings } from "./settings.js";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:net";
-import { appendFileSync, mkdirSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readdirSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -30,12 +30,30 @@ const codes = new Set(["started","recovered","muted","video_unavailable","captur
   "sample_stale","jpeg_invalid","sample_invalid","track_ended","user_stop","window_closed",
   "navigation","renderer_gone","ipc_error","image_io_failed","source_lost","retry_timeout","cleanup_failed"]);
 
+const sessionsRoot = () => process.env.ASOBOLINK_SESSIONS || join(homedir(), ".asobolink", "sessions");
+
+// Call once at app start. Only one app runs at a time, so any session found
+// then was left by a crash. The CLI would keep trying to reach it.
+export function removeLeftovers(root = sessionsRoot()) {
+  if (!isAbsolute(root)) return; // Sharing reports this.
+  let entries = [];
+  try { entries = readdirSync(root, { withFileTypes: true }); } catch { return; }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !/^window-[0-9a-f]{32}$/.test(entry.name)) continue;
+    const dir = join(root, entry.name);
+    try {
+      for (const name of ["ipc-v1", "access.key"]) rmSync(join(dir, name), { force: true });
+      rmdirSync(dir);
+    } catch (err) { console.error("AsoboLink leftover session:", err.message); }
+  }
+}
+
 export class WindowSession {
   photos = new Map();
   clients = new Set();
   failures = 0;
 
-  constructor(game, root = process.env.ASOBOLINK_SESSIONS || join(homedir(), ".asobolink", "sessions")) {
+  constructor(game, root = sessionsRoot()) {
     if (!isAbsolute(root)) throw Error("Expected an absolute sessions path");
     this.id = randomUUID().replaceAll("-", "");
     this.dir = join(root, "window-" + this.id);
@@ -141,7 +159,8 @@ export class WindowSession {
     } else if (op === "attach" && /^[a-f0-9]{32}$/.test(a)) {
       this.detach();
       this.viewer = a;
-    } else if (op === "watch" && this.viewer && b === this.viewer && /^[a-f0-9]{32}$/.test(a)) {
+    } else if (op === "watch" && /^[a-f0-9]{32}$/.test(a)) {
+      if (!this.viewer || b !== this.viewer) return Buffer.from("cancelled");
       this.latest = null;
       this.watchAnchor = Math.min(Date.now(),this.lastReceived ?? Date.now());
       this.ticket = a;

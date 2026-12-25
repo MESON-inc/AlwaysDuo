@@ -1,6 +1,6 @@
 import { app, BrowserWindow, desktopCapturer, ipcMain } from "electron";
 import { existsSync, readFileSync, writeFile, writeFileSync, rmSync } from "node:fs";
-import { captureSettings } from "./settings.js";
+import { captureSettings, cleanTitle } from "./settings.js";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { WindowSession } from "./session.js";
@@ -18,7 +18,7 @@ export function openShareWindow(folder) {
     backgroundColor: "#faf9f6", autoHideMenuBar: true,
     webPreferences: {
       preload: join(folder, "preload.cjs"), sandbox: true, contextIsolation: true,
-      nodeIntegration: false, backgroundThrottling: false, partition: "persist:asobolink",
+      nodeIntegration: false, backgroundThrottling: false, spellcheck: false, partition: "persist:asobolink",
     },
   });
   win.removeMenu();
@@ -85,7 +85,8 @@ export function openShareWindow(folder) {
         installer.remove();
       } else if (action !== "check") throw Error("Unknown action");
       return {...info,state:installer.inspect()};
-    } catch {
+    } catch (err) {
+      console.error("AsoboLink registration:", err.message);
       return {...info,state:"error"};
     }
   });
@@ -101,14 +102,16 @@ export function openShareWindow(folder) {
     return settings;
   });
   handle("list", async () => (await candidates()).map(({ id, name }) => ({ id, name })));
-  handle("select", async (id, name) => {
+  // Match the id only. Some games keep changing their title, and the player
+  // checks the preview before anything is shared.
+  handle("select", async id => {
     if (publisher || source) throw new Error("Close the existing preview first");
-    selected = (await candidates()).find(s => s.id === id && s.name === name);
-    if (!selected) throw new Error("Window changed");
+    selected = (await candidates()).find(s => s.id === id);
+    if (!selected) throw new Error("Window closed");
   });
   handle("start", async name => {
     if (!source || publisher) throw new Error("No preview");
-    const title = name.trim().slice(0, 100) || "Game";
+    const title = cleanTitle(name) || "Game";
     const live = publisher = new WindowSession(title);
     live.configure(settings);
     await live.start();

@@ -7,7 +7,7 @@ import {performance} from 'node:perf_hooks'
 const time=n=>Number.isSafeInteger(n) && n>0 && n<=8640000000000000
 const cancelled={status:'cancelled'}
 const offline={status:'offline'}
-const ageLimit=profile=>Math.min(500,profile.recommendedIntervalMs)
+const maxAgeMs=500
 const fresh=(at,limit,now=Date.now())=>now>=at && now-at<=limit
 
 function decode(data,session) {
@@ -37,7 +37,7 @@ export function finalizeWatch(value) {
   const now=value.watchTiming.returnedAt=Date.now()
   if(value.image) {
     const at=Date.parse(value.image.at)
-    if(!fresh(at,ageLimit(value.capture),now)){
+    if(!fresh(at,maxAgeMs,now)){
       value.image=null
       value.imageError='stale_capture'
       delete value.imageState
@@ -85,8 +85,9 @@ export async function windowWatch(peer,initial,{viewer,ticket},snapshot,keep) {
     const nonce=randomUUID().replaceAll('-','')
     const command='latest '+auth+' '+nonce
     const until=performance.now()+2600
-    let data
+    let data,askedAt
     do {
+      askedAt=performance.now()
       data=await peer.ask(command).catch(()=>null)
       if(!data?.length)return offline
       if(data[0]===0)break // length-prefixed metadata, followed by the JPEG
@@ -97,7 +98,7 @@ export async function windowWatch(peer,initial,{viewer,ticket},snapshot,keep) {
     if(data[0]!==0){
       // A suspended client can miss the entire validity window, including
       // the first pending reply. A normally exhausted wait stays bounded.
-      if(i===0 && (data.toString()==='expired' || performance.now()>until+250)){
+      if(i===0 && (data.toString()==='expired' || performance.now()-askedAt>250)){
         attempt.rejected='expired'
         continue
       }
@@ -108,7 +109,7 @@ export async function windowWatch(peer,initial,{viewer,ticket},snapshot,keep) {
     const {at,state,timeline,capture,sentAt}=meta
     attempt.capturedAt=at
     attempt.encodedAt=sentAt
-    const usable=()=>performance.now()<=until && at>=attempt.requestedAt && fresh(at,ageLimit(capture))
+    const usable=()=>performance.now()<=until && at>=attempt.requestedAt && fresh(at,maxAgeMs)
     if(!usable()){attempt.rejected='receive';continue}
     const path=await peer.saveImage(bytes).catch(()=>null)
     attempt.writtenAt=Date.now()

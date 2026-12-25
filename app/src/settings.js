@@ -18,3 +18,8 @@ export function captureSettings(input={}) {
   }) ?? "custom";
   return {preset,longEdge,fps,recommendedIntervalMs, contextSeconds:input.contextSeconds === 0 ? 0 : 5};
 }
+
+// Window titles come from other programs. Drop characters the player cannot see,
+// and long blanks that could push text out of the field.
+export const cleanTitle = value => value.replace(/\p{DI}/gu, "").replace(/[\p{C}\s\u2800]+/gu, " ")
+  .trim().slice(0, 100).replace(/[\ud800-\udbff]$/, "");

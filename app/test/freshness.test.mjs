@@ -156,13 +156,13 @@ test("latest captures respect ticket replacement, leave, concurrent look, stop a
 });
 
 test("a consumer suspended during its first pending request can recover once",async()=>{
-  await simulate(0,async({peer,ask,watch})=>{
+  await Promise.all([2700,3000].map(pause=>simulate(0,async({peer,ask,watch})=>{
     let first=true;
     peer.ask=async command=>{
       const data=await ask(command);
       if(first && command.startsWith("latest ")){
         first=false;
-        await delay(3000);
+        await delay(pause);
       }
       return data;
     };
@@ -171,7 +171,7 @@ test("a consumer suspended during its first pending request can recover once",as
     assert.equal(result.watchTiming.attempts.length,2);
     assert.equal(result.state.frame,result.image.frame);
     assert.ok(result.image.ageMs<=500);
-  });
+  })));
 });
 
 test("last output guard drops expired ticks but leaves replies without a freshness limit",()=>{

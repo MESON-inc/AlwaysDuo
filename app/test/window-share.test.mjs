@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync, readFileSync, openSync, c
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { WindowSession } from "../src/session.js";
+import { WindowSession, removeLeftovers } from "../src/session.js";
 import { WindowHistory, fit } from "../src/grid.js";
 
 const run = promisify(execFile);
@@ -285,4 +285,47 @@ test("only the documented commands are accepted, and a choice is required betwee
   assert.equal(second.game,"two");
   assert.equal(pubs[0].viewer,null);
   assert.equal((await cli("watch",first.cursor,"1")).status,"cancelled");
+  // The same answer when the other AI joins after the CLI has checked its cursor.
+  assert.equal(String(pubs[1].request("watch","a".repeat(32),pubs[0].id)),"cancelled");
+});
+
+test("the next start removes sessions left by a crash and nothing else",t=>{
+  const root=mkdtempSync(join(tmpdir(),"al-left-"));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const dead="window-"+"a".repeat(32), unknown="window-"+"b".repeat(32);
+  for(const name of [dead,unknown,"window-notes",".client"]){
+    mkdirSync(join(root,name));
+    for(const file of ["ipc-v1","access.key"])writeFileSync(join(root,name,file),"left");
+  }
+  writeFileSync(join(root,unknown,"mine.txt"),"keep");
+  removeLeftovers(root);
+  assert.deepEqual(readdirSync(root).sort(),[".client",unknown,"window-notes"]);
+  assert.deepEqual(readdirSync(join(root,unknown)),["mine.txt"]);
+  removeLeftovers(join(root,"missing"));
+});
+
+test("an app that closes during a request is reported as offline",async t=>{
+  const root=mkdtempSync(join(tmpdir(),"al-close-"));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  for(const op of ["look","image"]){
+    const pub=new WindowSession("game",root);
+    await pub.start();
+    pub.poll();
+    pub.submit({at:Date.now(),width:20,height:20,photo});
+    const request=pub.request.bind(pub);
+    pub.request=(name,...args)=>{
+      if(name==="look" && op==="image"){
+        const reply=request(name,...args);
+        pub.poll();
+        pub.submit({at:Date.now(),width:20,height:20,photo});
+        return reply;
+      }
+      if(name!==op)return request(name,...args);
+      pub.close(); // Drops the connection before any reply.
+      return null;
+    };
+    const {stdout}=await run(process.execPath,[script,"join"],{env:{...process.env,ASOBOLINK_SESSIONS:root},timeout:9500});
+    pub.close();
+    assert.equal(JSON.parse(stdout).status,"offline",op);
+  }
 });

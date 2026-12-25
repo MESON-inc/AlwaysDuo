@@ -1,5 +1,5 @@
 // One canvas per retained sample, reused after expiry. No JPEG compression while
-// the companion is idle. Frame numbers refer to samples, not engine frame IDs.
+// the companion is idle. Frame numbers count samples.
 export function fit(width, height, limit) {
   const scale = Math.min(1, limit / Math.max(width, height));
   return [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];

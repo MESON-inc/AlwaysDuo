@@ -57,7 +57,6 @@ export async function localPeer(dir){
     }
   }
   const gallery=join(dirname(dir),'.client','images')
-  let cleanAfter=0
   async function image(suffix){
     if(!/^(?:[0-9]+|replay-[a-f0-9]{32})$/.test(String(suffix)))return null
     return saveImage(await ask('image '+suffix))
@@ -66,13 +65,10 @@ export async function localPeer(dir){
     if(bytes.length>8388608 || bytes.length<4 || bytes.readUInt16BE()!==0xffd8 || bytes.readUInt16BE(bytes.length-2)!==0xffd9)return null
     await mkdir(gallery,{recursive:true,mode:0o700})
     await privateDirectory(gallery)
-    if(Date.now()>=cleanAfter){
-      cleanAfter=Date.now()+60000
-      // CLI-only cache. Locks, failed housekeeping and old files are harmless.
-      for(const name of await readdir(gallery).catch(()=>[])){
-        const match=/^al-(\d{13})-[a-f0-9-]{36}\.jpg$/.exec(name)
-        if(match && Date.now()-Number(match[1])>15*60*1000)await unlink(join(gallery,name)).catch(()=>{})
-      }
+    // CLI-only cache. Locks, failed housekeeping and old files are harmless.
+    for(const name of await readdir(gallery).catch(()=>[])){
+      const match=/^al-(\d{13})-[a-f0-9-]{36}\.jpg$/.exec(name)
+      if(match && Date.now()-Number(match[1])>15*60*1000)await unlink(join(gallery,name)).catch(()=>{})
     }
     for(let attempt=0;;attempt++){
       const path=join(gallery,'al-'+Date.now()+'-'+randomUUID()+'.jpg')

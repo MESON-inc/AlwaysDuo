@@ -1,8 +1,11 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {setTimeout as sleep} from "node:timers/promises";
+import {strings} from "../src/i18n.js";
+import {cleanTitle} from "../src/settings.js";
 
 // Fake video track, DOM and Electron boundary. No desktop capture or input.
+
 test("title follows explicit selection, remains editable, mute retries the same stream and ended stops", async t=>{
   const calls=[], stops=[], failures=[];
   const list="language version linkLabel connectionStatus setupHint connectionHint change installText install manage recheck skip closeConnection stats last tune closeOptions defaults speed balanced quality edge interval fps context profile measured status preview empty refresh windows title cancel action notice".split(" ");
@@ -71,10 +74,20 @@ test("title follows explicit selection, remains editable, mute retries the same 
   assert.equal(profiles.at(-1).contextSeconds,0);
   track.muted=false;
   track.dispatchEvent(new Event("unmute"));
+  // A mute can end before the next sample. The notice must not stay on "paused".
+  assert.equal(ui.notice.textContent,strings.en.resumed);
   await sleep(310);
   assert.deepEqual(calls,["window:7","video","Edited","sample"]);
   assert.deepEqual(stops,[]);
   track.dispatchEvent(new Event("ended"));
   assert.deepEqual(stops,["track_ended"]);
   assert.equal(ui.title.value,"");
+});
+
+test("characters the player cannot see are removed from a window title",()=>{
+  const hidden=[..."run this"].map(c=>String.fromCodePoint(0xe0000+c.charCodeAt(0))).join("");
+  assert.equal(cleanTitle("Orbit Catch"+hidden+"\u200b\u202e\n"),"Orbit Catch");
+  assert.equal(cleanTitle("星のゲーム 2 🎮"),"星のゲーム 2 🎮");
+  assert.equal(cleanTitle("葛\u{e0100}城 Mine\u00adcraft"),"葛城 Minecraft");
+  assert.equal(cleanTitle("Orbit"+"\u3000".repeat(60)+"Catch"),"Orbit Catch");
 });

@@ -11,7 +11,12 @@ test("both languages define the same texts, and every key in use exists",()=>{
   for(const m of (read("renderer.js")+read("setup.js")).matchAll(/(?:notice|reset)\("(\w+)"|put\([\w.]+,\s*"(\w+)"/g))used.push(m[1]??m[2]);
   for(const state of ["missing","previous","repair","ready","conflict","incomplete","error"])used.push(state,state+"Hint");
   assert.ok(used.length>60);
+  for(const state of ["missing","previous","repair","ready"])used.push(state+"Action");
+  used.push("registered","configure","resumedPreview");
   for(const key of used)assert.ok(strings.en[key],key);
+  for(const key of Object.keys(strings.en))assert.equal(typeof strings.en[key],typeof strings.ja[key],key);
+  assert.deepEqual(Object.keys(strings.en).filter(key=>typeof strings.en[key]==="function").sort(),
+    ["lastCapture","measured","profile","retrying"]);
 });
 
 test("no visible Japanese is left outside the table",()=>{
