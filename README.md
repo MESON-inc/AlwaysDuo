@@ -45,7 +45,7 @@ Exclusive fullscreen games and games that block screen capture may appear black.
 
 ## Development
 
-You need Node.js 22 or later.
+You need Node.js 22.12 or later.
 
 ```sh
 cd app
@@ -56,9 +56,9 @@ npm run package -- win32     # or darwin. Writes to app/dist
 ```
 
 Build the Mac package on a Mac. "Register the skill" also works when you run from source and links to this repository.
-Without the app window, `node skill/register.mjs` does the same.
+For a first registration without the app window, run `node skill/register.mjs`. To switch versions or repair a link, use the app.
 
-Report problems and ideas in [Issues](https://github.com/MESON-inc/AsoboLink/issues). A Unity SDK that gives the AI the state of your game is in preparation.
+Report problems and ideas in [Issues](https://github.com/MESON-inc/AsoboLink/issues). We are preparing a Unity SDK that lets your own game tell the AI what is happening in it.
 
 ## License
 

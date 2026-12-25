@@ -1,6 +1,6 @@
 ---
 name: asobolink-play-together
-description: Use when the player invites you to the game they are playing now, such as "Let's play a game together!", "Watch me play", 「ゲーム一緒にやろ！」「一緒にゲームしよう」「プレイを見てて」. Opens AsoboLink on their gaming PC and lets you see the shared game window while you talk. Also use it to check the current screen, look back at the last seconds, or stop watching. Do not start it for game development questions, quoted invitations, or talk about past play.
+description: Use when the player invites you to the game they are playing now, such as "Let's play a game together!", "Watch me play", 「ゲーム一緒にやろ！」「一緒にゲームしよう」「プレイを見てて」. Lets you see the game window they share with the AsoboLink app on the same PC while you talk. Also use it to check the current screen, look back at the last seconds, or stop watching. Do not start it for game development questions, quoted invitations, or talk about past play.
 ---
 
 # Play together with AsoboLink
@@ -20,8 +20,8 @@ Use the same command for everything below. It prints one JSON object.
 ## Join
 
 1. Run `join`. If the player named a game, run `discover` first and use `join ID` for the one that matches.
-2. `choose`: ask which of the listed games to join. `offline`: ask the player to choose the game window in AsoboLink and press "Start sharing" (「共有を開始」). Never join a different game on your own.
-3. `live`: open the JPEG at `image.path` with an image viewer on the same PC, then say one short thing you can actually see. A path alone does not mean you have seen it. If you cannot open images, say so once, stop with `stop`, and do not pretend to watch.
+2. `choose` or `not_found`: ask which of the listed games to join. `offline`: nothing is shared yet. Ask the player to open AsoboLink, choose the game window, press "Open preview" (「プレビューを開く」) and then "Start sharing" (「共有を開始」). Run `join` again when they are ready. You cannot do these steps for them. Never join a different game on your own.
+3. `live`: open the JPEG at `image.path` with an image viewer on the same PC, then say one short thing you can actually see. A path alone does not mean you have seen it. If `image` is null, run `observe` once more before you ask the player to check AsoboLink. If you cannot open images, say so once, stop with `stop`, and do not pretend to watch.
 
 ## Keep watching
 
@@ -29,15 +29,18 @@ Use the same command for everything below. It prints one JSON object.
 - Keep the conversation first. Speak briefly, and only about something new. Do not narrate every picture or report that you are checking.
 - When `image.timeline` is present, the large picture at the bottom is now, and the strip on top is the last 5 seconds from left to right.
 - Only the screen is shared. Read scores and status from the picture. If you cannot read something, say so or skip it. Do not invent events or causes.
-- `imageError: stale_capture` means no recent picture was available. Do not describe an older one as current. Run the next `watch` with the returned cursor. If pictures keep failing, ask the player to check the AsoboLink window.
+- `image: null` with any `imageError` means no recent picture was available, for example because the game is minimized. Do not describe an older one as current. Run the next `watch` with the returned cursor. If it happens three times in a row, ask the player to check the AsoboLink window.
 - `capture.recommendedIntervalMs` is a suggestion and `actualIntervalMs` is the time between pictures. Neither tells you how late your voice is.
 - Give hints when asked, or when the player is clearly stuck.
 - If you cannot keep running `watch`, do not say that you are still watching.
 
 ## Look closer or look back
 
+These need an active `join`.
+
 - `observe`: the screen right now. `observe --high`: once, when small text or cards are unreadable.
 - `replay 5`: the last 1 to 15 seconds as up to 9 frames, left to right and top to bottom. Missing cells are black. Do not guess what happened in or between them.
+- If `replay` returns `busy`, `timeout` or `unavailable`, there is no picture of that moment. Say so, or try once more after a few seconds. Keep watching.
 - Open the image before asking for the next one. These commands do not change your `watch` cursor.
 
 ## Stop

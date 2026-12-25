@@ -45,7 +45,7 @@ AI が開くための画像は `~/.asobolink/sessions/.client/images` に保存�
 
 ## 開発
 
-Node.js 22 以降が必要です。
+Node.js 22.12 以降が必要です。
 
 ```sh
 cd app
@@ -56,9 +56,9 @@ npm run package -- win32     # または darwin。app/dist に出力
 ```
 
 Mac 版は Mac で作ってください。ソースから起動したときも「スキルを登録」が使え、このリポジトリへのリンクを作ります。
-アプリの画面を使わずに登録するときは `node skill/register.mjs` を実行します。
+アプリの画面を使わずに初めて登録するときは `node skill/register.mjs` を実行します。版の切り替えとリンクの修復は、アプリから行ってください。
 
-不具合の報告や提案は [Issues](https://github.com/MESON-inc/AsoboLink/issues) へお寄せください。ゲームの状態を AI に渡す Unity SDK も準備しています。
+不具合の報告や提案は [Issues](https://github.com/MESON-inc/AsoboLink/issues) へお寄せください。自分で作ったゲームの出来事を AI に伝えられる Unity SDK を準備しています。
 
 ## ライセンス
 

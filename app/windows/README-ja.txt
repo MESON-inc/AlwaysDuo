@@ -39,6 +39,8 @@ AsoboLink (Windows x64)
 ・排他フルスクリーンやキャプチャ保護のあるゲームは、黒い画面になることがあります。
 ・AI がスキルに気づかないときは、新しい会話で試してください。
 
+アプリから登録できないときは、Register-AsoboLink.cmd で初回の登録ができます。
+
 動作の確認（任意）
 Test-AsoboLink.cmd は、実際の登録や共有に触れずに動作を調べます。約 1 分かかります。
 PowerShell で次を順に実行すると、AI が使うコマンドを手で試せます。
@@ -50,6 +52,6 @@ CURSOR は直前の結果の cursor に置き換えてください。AI と話�
   .\asobolink.cmd replay 5
   .\asobolink.cmd stop
 共有が切れた理由は %USERPROFILE%\.asobolink\sessions\share-diagnostics.jsonl に残ります。
-時刻と理由だけで、画像やゲーム名は含みません。
+時刻、理由、失敗回数だけで、画像やゲーム名は含みません。
 
 https://github.com/MESON-inc/AsoboLink

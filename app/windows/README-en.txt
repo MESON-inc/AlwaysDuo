@@ -39,8 +39,10 @@ If the picture does not appear
 - Exclusive fullscreen or protected games may appear black.
 - If the AI does not notice the skill, try a new conversation.
 
+If you cannot register in the app, Register-AsoboLink.cmd makes a first registration.
+
 Check that it works (optional)
-Test-AsoboLink.cmd checks the app without touching your registration. It takes about a minute.
+Test-AsoboLink.cmd checks the app without touching your registration or sharing. It takes about a minute.
 You can also try the commands the AI uses in PowerShell. Replace CURSOR with the cursor from
 the previous result. Do not use them while you are talking with the AI.
   .\asobolink.cmd discover
@@ -50,6 +52,6 @@ the previous result. Do not use them while you are talking with the AI.
   .\asobolink.cmd replay 5
   .\asobolink.cmd stop
 Reasons for lost connections are in %USERPROFILE%\.asobolink\sessions\share-diagnostics.jsonl.
-It holds only times and reasons, never pictures or game names.
+It holds only times, reasons and failure counts, never pictures or game names.
 
 https://github.com/MESON-inc/AsoboLink

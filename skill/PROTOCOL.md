@@ -31,13 +31,13 @@ A wrong key closes the connection without a reply.
 | `state` | Session as JSON (`asobolink.play/1`) |
 | `look`, `detail` | Ask for a new picture. `detail` allows up to 1280 px once |
 | `image FRAME` | JPEG of that frame |
-| `replay ID MS` | Ask for a sheet of up to 9 frames, then `image replay-ID` |
+| `replay ID MS` | Ask for a sheet of up to 9 frames, then `image replay-ID`. `busy` while another one is being made |
 | `attach VIEWER`, `current`, `leave VIEWER` | Change, read or release the one active viewer |
 | `watch TICKET VIEWER` | Start a watch. It cancels the previous one |
 | `check TICKET VIEWER` | `ok` or `cancelled`. `-` checks the viewer only |
-| `next VIEWER TICKET` | When the next capture is due, as JSON |
+| `next VIEWER TICKET` | When the next capture is due, as JSON, or `cancelled` |
 | `latest VIEWER TICKET NONCE` | `pending`, `expired`, `cancelled`, or a fresh capture |
-| `received VIEWER [TICKET NONCE]` | The picture was saved. Returns the interval in ms |
+| `received VIEWER [TICKET NONCE]` | The picture was saved. Returns the interval in ms, `cancelled` or `expired` |
 | `image_error` | Saving failed. Goes to the diagnostics |
 
 A fresh capture is a 4-byte JSON length, the JSON and the JPEG.
