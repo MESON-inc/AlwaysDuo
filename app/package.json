@@ -2,7 +2,7 @@
   "name": "asobolink",
   "productName": "AsoboLink",
   "version": "0.1.0",
-  "description": "Share a game window with an AI assistant on the same PC and play together",
+  "description": "Share a game window with your AI and play together",
   "author": "MESON, Inc.",
   "license": "MIT",
   "type": "module",

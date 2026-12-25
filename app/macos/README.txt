@@ -10,6 +10,8 @@ AsoboLink (macOS, Apple Silicon)
 3. 「スキルを登録」を押します。
 4. ゲームのウィンドウが一覧に出ないときは、同じ画面の「画面収録」で AsoboLink を許可し、開き直します。
 5. ウィンドウを選んで「プレビューを開く」→「共有を開始」。AI に「ゲーム一緒にやろ！」と話しかけます。
+6. 新しい版に替えるときは、「アプリケーション」の中のアプリを置き換えます。
+   ウィンドウが一覧に出なくなったら、「画面収録」から AsoboLink を消して、許可し直してください。
 
 English
 1. Move AsoboLink.app to Applications before you open it.
@@ -22,6 +24,8 @@ English
    settings, then open the app again.
 5. Choose the window, press "Open preview", then "Start sharing".
    Say "Let's play a game together!" to your AI.
+6. To update, replace the app in Applications. If windows are no longer listed, remove
+   AsoboLink from Screen Recording and allow it again.
 
 LICENSE and LICENSES.chromium.html in this folder are for Electron and Chromium.
 https://github.com/MESON-inc/AsoboLink

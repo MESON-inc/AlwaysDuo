@@ -1,7 +1,7 @@
 AsoboLink (Windows x64)
 =======================
 
-AsoboLink shares the game window you choose with an AI on the same PC, so you can
+AsoboLink shares the game window you choose with your AI, so you can
 play together. It adds no files to your game, and you do not need Node.js.
 
 Before you start
@@ -24,9 +24,11 @@ Play together
 What is shared
 - Only the window you chose and the game name you entered.
   Check that no notifications, chat or personal details are visible.
-- Pictures the AI opens become part of your conversation with it.
+- Pictures the AI opens become part of your conversation and are sent to its
+  online service.
 - AsoboLink does not record audio, control the game or read its memory.
-- The app and the AI talk only inside this PC (127.0.0.1).
+- There is no AsoboLink server. The app hands pictures to the skill inside this PC
+  (127.0.0.1).
 - Pictures for the AI are saved in %USERPROFILE%\.asobolink\sessions\.client\images.
   Those older than 15 minutes are removed at the next capture. You can delete the rest.
 

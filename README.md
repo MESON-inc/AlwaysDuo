@@ -4,7 +4,7 @@
 
 [日本語](README.ja.md) | [Website](https://meson-inc.github.io/AsoboLink/en/) | [Download](https://github.com/MESON-inc/AsoboLink/releases/latest)
 
-AsoboLink shows the game you are playing to an AI on the same PC, so you can play and talk together. You choose one window, check the preview, and say "Let's play a game together!"
+AsoboLink shows the game you are playing to your AI, so you can play and talk together. You choose one window, check the preview, and say "Let's play a game together!"
 
 - Works with ordinary games in windowed or borderless mode. It adds nothing to the game.
 - The AI can look at the current screen, look closer at small text, and look back up to 15 seconds.
@@ -29,7 +29,7 @@ The warnings can appear because the Windows app has no publisher signature and t
 
 ## What is shared
 
-Only the window you choose and the game name you enter. Pictures the AI opens become part of your conversation with it, so check the preview for notifications, chat and personal details. The app and the AI talk over `127.0.0.1` on your PC, and there is no AsoboLink server. Programs running as the same user on your PC are trusted.
+Only the window you choose and the game name you enter. Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots), so check the preview for notifications, chat and personal details. There is no AsoboLink server: the app hands pictures to the skill over `127.0.0.1` on your PC. Programs running as the same user on your PC are trusted.
 
 Pictures for the AI are saved in `~/.asobolink/sessions/.client/images`. Those older than 15 minutes are removed at the next capture. You can delete the rest by hand.
 
@@ -56,7 +56,7 @@ npm run package -- win32     # or darwin. Writes to app/dist
 ```
 
 Build the Mac package on a Mac. "Register the skill" also works when you run from source and links to this repository.
-For a first registration without the app window, run `node skill/register.mjs`. To switch versions or repair a link, use the app.
+For a first registration without the app window, run `node skill/register.mjs`. To move from the source version to a downloaded app, unregister in the source version first.
 
 Report problems and ideas in [Issues](https://github.com/MESON-inc/AsoboLink/issues). We are preparing a Unity SDK that lets your own game tell the AI what is happening in it.
 
