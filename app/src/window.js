@@ -4,6 +4,7 @@ import { captureSettings, cleanTitle } from "./settings.js";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { WindowSession } from "./session.js";
+import { findWindows } from "./windows.js";
 
 let window;
 export function openShareWindow(folder) {
@@ -31,8 +32,9 @@ export function openShareWindow(folder) {
   session.setPermissionCheckHandler(permitted);
   session.setPermissionRequestHandler((sender, permission, respond) => respond(permitted(sender, permission)));
 
-  let source, selected, publisher;
+  let source, selected, publisher, picks = 0;
   function reset(reason="user_stop") {
+    ++picks;
     source = selected = null;
     const previous = publisher;
     publisher = null;
@@ -101,12 +103,15 @@ export function openShareWindow(folder) {
     saveTimer = setTimeout(() => writeFile(configPath, JSON.stringify(settings), {mode:0o600}, () => {}), 100);
     return settings;
   });
-  handle("list", async () => (await candidates()).map(({ id, name }) => ({ id, name })));
+  handle("list", async () => (await findWindows(candidates)).map(({ id, name }) => ({ id, name })));
   // Match the id only. Some games keep changing their title, and the player
   // checks the preview before anything is shared.
   handle("select", async id => {
     if (publisher || source) throw new Error("Close the existing preview first");
-    selected = (await candidates()).find(s => s.id === id);
+    const pick = ++picks;
+    const target = await findWindows(candidates, String(id));
+    if (pick !== picks) throw new Error("Selection cancelled");
+    selected = target;
     if (!selected) throw new Error("Window closed");
   });
   handle("start", async name => {
@@ -130,8 +135,8 @@ export function openShareWindow(folder) {
   handle("present", async id => {
     const original = source;
     if (!original || publisher?.id !== id) return false;
-    const list = await candidates();
-    return original === source && list.some(s => s.id === original.id);
+    const found = await findWindows(candidates, original.id);
+    return original === source && !!found;
   });
   handle("stop", reset);
   wc.on("render-process-gone", () => reset("renderer_gone"));
