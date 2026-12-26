@@ -309,6 +309,7 @@ test("an app that closes during a request is reported as offline",async t=>{
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   for(const op of ["look","image"]){
     const pub=new WindowSession("game",root);
+    t.after(()=>pub.close()); // An open session would keep a failed run from ending.
     await pub.start();
     pub.poll();
     pub.submit({at:Date.now(),width:20,height:20,photo});
