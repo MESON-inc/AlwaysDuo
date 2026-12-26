@@ -1,19 +1,22 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {setup} from "../src/setup.js";
-import {registration} from "../../skill/registration.mjs";
-import {mkdtempSync,rmSync} from "node:fs";
+import {registration,source,name} from "../../skill/registration.mjs";
+import {copyFolder,removeFolder} from "./files.mjs";
+import {mkdtempSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 
 function fixture(t) {
   const home=mkdtempSync(join(tmpdir(),"al-ui-"));
-  const installer=registration({home,exe:null});
+  const folder=join(home,"app",name);
+  copyFolder(source,folder);
+  const installer=registration({home,folder,exe:null});
   const ui={};
   for (const id of "version linkLabel connectionStatus setupHint connectionHint change installText install manage recheck skip closeConnection connection".split(" "))
     ui[id]={classList:{toggle(){}},showModal(){},close(){}};
   globalThis.document={body:{classList:{remove(){}}}};
-  t.after(()=>{delete globalThis.document;rmSync(home,{recursive:true,force:true,maxRetries:3})});
+  t.after(()=>{delete globalThis.document;removeFolder(home)});
   let deferred=false;
   const log=[];
   const bridge={
