@@ -4,14 +4,14 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { WindowSession } from "../src/session.js";
-import { openSession } from "../../skill/asobolink-play-together/scripts/session.mjs";
-import { finalizeWatch, windowWatch } from "../../skill/asobolink-play-together/scripts/window-watch.mjs";
+import { openSession } from "../../skill/alwaysduo-play-together/scripts/session.mjs";
+import { finalizeWatch, windowWatch } from "../../skill/alwaysduo-play-together/scripts/window-watch.mjs";
 
 // Pause only this consumer. The publisher, its sample clock and authentication
 // remain live. No production IPC command or environment flag injects latency.
 const delay = ms => new Promise(resolve=>setTimeout(resolve,ms));
 async function simulate(contextSeconds, exercise) {
-  const root = mkdtempSync(join(tmpdir(),"al-fresh-"));
+  const root = mkdtempSync(join(tmpdir(),"ad-fresh-"));
   const pub = new WindowSession("synthetic",root);
   const viewer="a".repeat(32), ticket="b".repeat(32);
   pub.configure({longEdge:640,fps:8,recommendedIntervalMs:2000,contextSeconds});
@@ -45,7 +45,7 @@ async function simulate(contextSeconds, exercise) {
 }
 
 test("auto watch pulls after next even when the consumer pauses with and without history",async t=>{
-  const long=process.env.AL_LONG_PAUSE_TEST==="1";
+  const long=process.env.AD_LONG_PAUSE_TEST==="1";
   await Promise.all([[5,long?10000:1800],[0,long?30000:300]].map(([context,ms])=>
     simulate(context,async({peer,pub,ask,watch})=>{
       let resumed,started;

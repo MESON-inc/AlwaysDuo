@@ -7,9 +7,9 @@ import {dirname,join,resolve,sep} from 'node:path'
 import {randomUUID} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 
-export const name='asobolink-play-together'
+export const name='alwaysduo-play-together'
 export const source=fileURLToPath(new URL('./'+name,import.meta.url))
-export const isSkill=dir=>['SKILL.md','scripts/asobolink.mjs','scripts/session.mjs']
+export const isSkill=dir=>['SKILL.md','scripts/alwaysduo.mjs','scripts/session.mjs']
   .every(file=>existsSync(join(dir,file)))
 const complete=dir=>isSkill(dir) && ['client','ipc','window-watch'].every(m=>existsSync(join(dir,'scripts',m+'.mjs')))
 const stat=path=>lstatSync(path,{throwIfNoEntry:false})
@@ -18,9 +18,9 @@ const portable=path=>path.toLowerCase().endsWith(sep+join('resources/app/skill',
 
 export function registration({home=homedir(),folder=source,exe=process.platform==='win32' && process.versions.electron?process.execPath:null}={}){
   const dest=join(home,'.agents','skills',name)
-  const wrapper=join(folder,'scripts','asobolink.cmd')
+  const wrapper=join(folder,'scripts','alwaysduo.cmd')
   const launch=exe && ['@echo off','setlocal DisableDelayedExpansion','chcp 65001 >nul','set "ELECTRON_RUN_AS_NODE=1"',
-    '"'+exe.replaceAll('%','%%')+'" "%~dp0asobolink.mjs" %*','exit /b %errorlevel%',''].join('\r\n')
+    '"'+exe.replaceAll('%','%%')+'" "%~dp0alwaysduo.mjs" %*','exit /b %errorlevel%',''].join('\r\n')
   const linked=()=>resolve(dirname(dest),readlinkSync(dest))
   function inspect(){
     if(!complete(folder))return 'incomplete'

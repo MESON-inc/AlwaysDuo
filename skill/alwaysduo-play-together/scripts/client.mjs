@@ -7,7 +7,7 @@ import {performance} from 'node:perf_hooks'
 import {openSession} from './session.mjs'
 import {windowWatch} from './window-watch.mjs'
 
-const root=process.env.ASOBOLINK_SESSIONS || join(homedir(),'.asobolink','sessions')
+const root=process.env.ALWAYSDUO_SESSIONS || join(homedir(),'.alwaysduo','sessions')
 const usage='Use discover, join [ID], watch CURSOR [1..60], observe [--high], replay [1..15] or stop'
 const token=()=>randomUUID().replaceAll('-','')
 const text=reply=>reply?.toString()

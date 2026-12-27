@@ -30,7 +30,7 @@ const codes = new Set(["started","recovered","muted","video_unavailable","captur
   "sample_stale","jpeg_invalid","sample_invalid","track_ended","user_stop","window_closed",
   "navigation","renderer_gone","ipc_error","image_io_failed","source_lost","retry_timeout","cleanup_failed"]);
 
-const sessionsRoot = () => process.env.ASOBOLINK_SESSIONS || join(homedir(), ".asobolink", "sessions");
+const sessionsRoot = () => process.env.ALWAYSDUO_SESSIONS || join(homedir(), ".alwaysduo", "sessions");
 
 // Call once at app start. Only one app runs at a time, so any session found
 // then was left by a crash. The CLI would keep trying to reach it.
@@ -44,7 +44,7 @@ export function removeLeftovers(root = sessionsRoot()) {
     try {
       for (const name of ["ipc-v1", "access.key"]) rmSync(join(dir, name), { force: true });
       rmdirSync(dir);
-    } catch (err) { console.error("AsoboLink leftover session:", err.message); }
+    } catch (err) { console.error("AlwaysDuo leftover session:", err.message); }
   }
 }
 
@@ -59,7 +59,7 @@ export class WindowSession {
     this.dir = join(root, "window-" + this.id);
     this.log = join(root, "share-diagnostics.jsonl");
     this.packet = {
-      protocol: "asobolink.play/1", session: this.id, game,
+      protocol: "alwaysduo.play/1", session: this.id, game,
       active: true, shots: [],
       info: { source: "window", meaning: "Screen only. Read scores and other details from the image." },
     };
@@ -114,7 +114,7 @@ export class WindowSession {
       if (!line.includes("\n")) return;
       socket.removeAllListeners("data");
       const [version,key,...args] = line.slice(0,-1).split(" ");
-      if (!line.endsWith("\n") || version !== "AL1" || !/^[a-f0-9]{64}$/.test(key) ||
+      if (!line.endsWith("\n") || version !== "AD1" || !/^[a-f0-9]{64}$/.test(key) ||
           !timingSafeEqual(Buffer.from(key),Buffer.from(this.key))) return socket.destroy();
       const data = this.request(...args);
       const header = Buffer.alloc(4);

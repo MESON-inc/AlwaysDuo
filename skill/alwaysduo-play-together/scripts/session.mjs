@@ -23,7 +23,7 @@ export async function openSession(dir) {
     const data=await peer.ask('state').catch(()=>null)
     if(!data?.length)return {status:'offline'}
     const p=JSON.parse(data)
-    if(p?.protocol!=='asobolink.play/1' || p.session!==peer.session || !validTime(p.at) || !p.info?.capture ||
+    if(p?.protocol!=='alwaysduo.play/1' || p.session!==peer.session || !validTime(p.at) || !p.info?.capture ||
         typeof p.game!=='string' || !p.game.trim() || !natural(p.state?.frame) || !Array.isArray(p.shots))
       throw Error('Invalid session')
     const age=Date.now()-p.at
@@ -62,7 +62,7 @@ export async function openSession(dir) {
           at:new Date(shot.at).toISOString(),ageMs:Date.now()-shot.at,
           instruction:'Open this JPEG as an image and use only what you can see in it.'}}
         return {...value,image:null,
-          imageError:imageFailure || p.captureError || 'Check the preview and the sharing status in AsoboLink'}
+          imageError:imageFailure || p.captureError || 'Check the preview and the sharing status in AlwaysDuo'}
       }
       await sleep(28)
       p=await read()

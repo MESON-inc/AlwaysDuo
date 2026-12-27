@@ -8,7 +8,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 
 function fixture(t) {
-  const home=mkdtempSync(join(tmpdir(),"al-ui-"));
+  const home=mkdtempSync(join(tmpdir(),"ad-ui-"));
   const folder=join(home,"app",name);
   copyFolder(source,folder);
   const installer=registration({home,folder,exe:null});

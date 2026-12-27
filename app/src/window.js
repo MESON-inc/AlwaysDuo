@@ -15,11 +15,11 @@ export function openShareWindow(folder) {
   }
   const page = pathToFileURL(join(folder, "index.html")).href;
   const win = window = new BrowserWindow({
-    title: "AsoboLink", width: 1080, height: 716, minWidth: 840, minHeight: 600,
+    title: "AlwaysDuo", width: 1080, height: 716, minWidth: 840, minHeight: 600,
     backgroundColor: "#faf9f6", autoHideMenuBar: true,
     webPreferences: {
       preload: join(folder, "preload.cjs"), sandbox: true, contextIsolation: true,
-      nodeIntegration: false, backgroundThrottling: false, spellcheck: false, partition: "persist:asobolink",
+      nodeIntegration: false, backgroundThrottling: false, spellcheck: false, partition: "persist:alwaysduo",
     },
   });
   win.removeMenu();
@@ -39,12 +39,12 @@ export function openShareWindow(folder) {
     const previous = publisher;
     publisher = null;
     try { previous?.close(reason); }
-    catch (err) { console.error("AsoboLink session cleanup:", err.message); }
+    catch (err) { console.error("AlwaysDuo session cleanup:", err.message); }
   }
   async function candidates() {
     const self = win.getMediaSourceId();
     const sources = await desktopCapturer.getSources({ types: ["window"], thumbnailSize: { width: 0, height: 0 } });
-    return sources.filter(s => s.id.startsWith("window:") && s.id !== self && s.name && s.name !== "AsoboLink");
+    return sources.filter(s => s.id.startsWith("window:") && s.id !== self && s.name && s.name !== "AlwaysDuo");
   }
   session.setDisplayMediaRequestHandler((request, grant) => {
     const target = selected;
@@ -58,7 +58,7 @@ export function openShareWindow(folder) {
 
   const channels = [];
   function handle(name, fn) {
-    const channel = "asobolink:" + name;
+    const channel = "alwaysduo:" + name;
     channels.push(channel);
     ipcMain.handle(channel, (event, ...args) => {
       if (!trusted(event.senderFrame)) throw new Error("Unexpected share request");
@@ -88,7 +88,7 @@ export function openShareWindow(folder) {
       } else if (action !== "check") throw Error("Unknown action");
       return {...info,state:installer.inspect()};
     } catch (err) {
-      console.error("AsoboLink registration:", err.message);
+      console.error("AlwaysDuo registration:", err.message);
       return {...info,state:"error"};
     }
   });

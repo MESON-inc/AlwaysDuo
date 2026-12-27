@@ -5,7 +5,7 @@ The CLI is short-lived: every command connects, asks, prints one JSON object and
 
 ## Files
 
-Sharing creates `~/.asobolink/sessions/window-SESSION/`. `ASOBOLINK_SESSIONS` changes the parent folder. It is meant for tests: choose a folder only this user can open.
+Sharing creates `~/.alwaysduo/sessions/window-SESSION/`. `ALWAYSDUO_SESSIONS` changes the parent folder. It is meant for tests: choose a folder only this user can open.
 
 | File | Content |
 | --- | --- |
@@ -20,7 +20,7 @@ The CLI saves pictures in `.client/images` and removes its own files older than 
 
 ## Requests
 
-One request per connection: `AL1 KEY COMMAND [ARGS]` and a line feed, up to 200 bytes.
+One request per connection: `AD1 KEY COMMAND [ARGS]` and a line feed, up to 200 bytes.
 The reply is a 4-byte big-endian length and the payload. Length 0 means unavailable.
 A wrong key closes the connection without a reply.
 
@@ -28,7 +28,7 @@ A wrong key closes the connection without a reply.
 
 | Command | Effect |
 | --- | --- |
-| `state` | Session as JSON (`asobolink.play/1`) |
+| `state` | Session as JSON (`alwaysduo.play/1`) |
 | `look`, `detail` | Ask for a new picture. `detail` allows up to 1280 px once |
 | `image FRAME` | JPEG of that frame |
 | `replay ID MS` | Ask for a sheet of up to 9 frames, then `image replay-ID`. `busy` while another one is being made |

@@ -12,13 +12,13 @@ import { WindowSession, removeLeftovers } from "../src/session.js";
 import { WindowHistory, fit } from "../src/grid.js";
 
 const run = promisify(execFile);
-const script = fileURLToPath(new URL("../../skill/asobolink-play-together/scripts/asobolink.mjs", import.meta.url));
+const script = fileURLToPath(new URL("../../skill/alwaysduo-play-together/scripts/alwaysduo.mjs", import.meta.url));
 const photo = Uint8Array.from([255,216,255,217]);
 
 test("IPC survives different TEMP, held files, disconnects and repeated watch", async t => {
-  const home = mkdtempSync(join(tmpdir(), "al share-"));
+  const home = mkdtempSync(join(tmpdir(), "ad share-"));
   const root = join(home, "games");
-  const env = { ...process.env, ASOBOLINK_SESSIONS:root, HOME:home,
+  const env = { ...process.env, ALWAYSDUO_SESSIONS:root, HOME:home,
     TMPDIR:home, TMP:home, TEMP:home };
   const cli = async (...args) => JSON.parse((await run(process.execPath, [script, ...args], {env, timeout: 9500})).stdout);
   const publisher = new WindowSession("Orbit 画面", root);
@@ -52,8 +52,8 @@ test("IPC survives different TEMP, held files, disconnects and repeated watch", 
   if(process.platform==="win32"){
     // Reproduce the Windows FileShare.Read lock, which denies delete and rename.
     const lock=spawn("powershell.exe",["-NoProfile","-NonInteractive","-Command",
-      "$ErrorActionPreference='Stop'; $a=[IO.File]::Open($env:AL_IMAGE,'Open','Read','Read'); $b=[IO.File]::Open($env:AL_OLD,'Open','Read','Read'); [Console]::WriteLine('LOCKED'); [Console]::ReadLine() | Out-Null; $a.Dispose(); $b.Dispose()"],
-      {env:{...env,AL_IMAGE:live.image.path,AL_OLD:old},windowsHide:true});
+      "$ErrorActionPreference='Stop'; $a=[IO.File]::Open($env:AD_IMAGE,'Open','Read','Read'); $b=[IO.File]::Open($env:AD_OLD,'Open','Read','Read'); [Console]::WriteLine('LOCKED'); [Console]::ReadLine() | Out-Null; $a.Dispose(); $b.Dispose()"],
+      {env:{...env,AD_IMAGE:live.image.path,AD_OLD:old},windowsHide:true});
     const done=once(lock,"exit");
     unlock=async()=>{lock.stdin.end("done\n");await done};
     const ready=await Promise.race([once(lock.stdout,"data"),done.then(()=>[Buffer.from("failed")])]);
@@ -102,13 +102,13 @@ test("IPC survives different TEMP, held files, disconnects and repeated watch", 
 });
 
 test("untrusted and interrupted local requests never expose pixels or stop sharing",async t=>{
-  const root=mkdtempSync(join(tmpdir(),"al-ipc-"));
+  const root=mkdtempSync(join(tmpdir(),"ad-ipc-"));
   const pub=new WindowSession("private",root);
   t.after(()=>{pub.close();rmSync(root,{recursive:true,force:true})});
   await pub.start();
   pub.poll();
   pub.submit({at:Date.now(),width:100,height:50});
-  for(const req of ["AL1 "+"0".repeat(64)+" state\n","X".repeat(201),"AL1 partial"]){
+  for(const req of ["AD1 "+"0".repeat(64)+" state\n","X".repeat(201),"AD1 partial"]){
     const socket=connect(pub.server.address().port,"127.0.0.1");
     let size=0;
     socket.on("data",b=>size+=b.length);
@@ -122,9 +122,9 @@ test("untrusted and interrupted local requests never expose pixels or stop shari
 });
 
 test("an unwritable CLI image cache cannot end a publisher",async t=>{
-  const root=mkdtempSync(join(tmpdir(),"al-cache-"));
+  const root=mkdtempSync(join(tmpdir(),"ad-cache-"));
   const pub=new WindowSession("private",root);
-  const env={...process.env,ASOBOLINK_SESSIONS:root};
+  const env={...process.env,ALWAYSDUO_SESSIONS:root};
   const cli=async cmd=>JSON.parse((await run(process.execPath,[script,cmd],{env,timeout:8000})).stdout);
   const cache=join(root,".client","images");
   mkdirSync(join(root,".client"),{mode:0o700});
@@ -156,7 +156,7 @@ test("replay respects timestamps and bounds across portrait and landscape", () =
 });
 
 test("stop cannot be undone by late capture completion", t => {
-  const root=mkdtempSync(join(tmpdir(),"al-stop-"));
+  const root=mkdtempSync(join(tmpdir(),"ad-stop-"));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   const pub=new WindowSession("game",root);
   pub.poll();
@@ -167,9 +167,9 @@ test("stop cannot be undone by late capture completion", t => {
 });
 
 test("automatic watch uses a single latest-frame request, live presets and one-off high detail",async t=>{
-  const root=mkdtempSync(join(tmpdir(),"al-pace-"));
+  const root=mkdtempSync(join(tmpdir(),"ad-pace-"));
   const pub=new WindowSession("synthetic",root);
-  const env={...process.env,ASOBOLINK_SESSIONS:root};
+  const env={...process.env,ALWAYSDUO_SESSIONS:root};
   const cli=async (...args)=>JSON.parse((await run(process.execPath,[script,...args],{env,timeout:12000})).stdout);
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await pub.start();
@@ -258,8 +258,8 @@ test("context strip keeps the current panel at full size and uses only available
 });
 
 test("only the documented commands are accepted, and a choice is required between several windows",async t=>{
-  const root=mkdtempSync(join(tmpdir(),"al-cli-"));
-  const env={...process.env,ASOBOLINK_SESSIONS:root};
+  const root=mkdtempSync(join(tmpdir(),"ad-cli-"));
+  const env={...process.env,ALWAYSDUO_SESSIONS:root};
   const cli=async(...args)=>{
     const {stdout}=await run(process.execPath,[script,...args],{env,timeout:8000}).catch(e=>e);
     return JSON.parse(stdout);
@@ -290,7 +290,7 @@ test("only the documented commands are accepted, and a choice is required betwee
 });
 
 test("the next start removes sessions left by a crash and nothing else",t=>{
-  const root=mkdtempSync(join(tmpdir(),"al-left-"));
+  const root=mkdtempSync(join(tmpdir(),"ad-left-"));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   const dead="window-"+"a".repeat(32), unknown="window-"+"b".repeat(32);
   for(const name of [dead,unknown,"window-notes",".client"]){
@@ -305,7 +305,7 @@ test("the next start removes sessions left by a crash and nothing else",t=>{
 });
 
 test("an app that closes during a request is reported as offline",async t=>{
-  const root=mkdtempSync(join(tmpdir(),"al-close-"));
+  const root=mkdtempSync(join(tmpdir(),"ad-close-"));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   for(const op of ["look","image"]){
     const pub=new WindowSession("game",root);
@@ -325,7 +325,7 @@ test("an app that closes during a request is reported as offline",async t=>{
       pub.close(); // Drops the connection before any reply.
       return null;
     };
-    const {stdout}=await run(process.execPath,[script,"join"],{env:{...process.env,ASOBOLINK_SESSIONS:root},timeout:9500});
+    const {stdout}=await run(process.execPath,[script,"join"],{env:{...process.env,ALWAYSDUO_SESSIONS:root},timeout:9500});
     pub.close();
     assert.equal(JSON.parse(stdout).status,"offline",op);
   }
