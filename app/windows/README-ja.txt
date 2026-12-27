@@ -1,4 +1,4 @@
-AsoboLink (Windows x64)
+AlwaysDuo (Windows x64)
 =======================
 
 選んだゲームのウィンドウを、AI と共有して一緒に遊ぶためのアプリです。
@@ -6,7 +6,7 @@ AsoboLink (Windows x64)
 
 はじめに
 1. ZIP をすべて展開し、フォルダごと残しておける場所に置きます。
-2. AsoboLink.exe を開きます。
+2. AlwaysDuo.exe を開きます。
    「Windows によって PC が保護されました」と出たら「詳細情報」→「実行」を選びます。
    このアプリには発行元の署名がないため、表示されることがあります。
 3. 「スキルを登録」を押します。ユーザーフォルダの .agents\skills に、
@@ -15,20 +15,20 @@ AsoboLink (Windows x64)
 
 一緒に遊ぶ
 1. ゲームをウィンドウ表示かボーダーレス表示で起動します。
-2. AsoboLink でゲームのウィンドウを選び、「プレビューを開く」を押します。
+2. AlwaysDuo でゲームのウィンドウを選び、「プレビューを開く」を押します。
    この段階では AI に共有されません。
 3. 映っているものとゲーム名を確かめて、「共有を開始」を押します。
 4. AI に「ゲーム一緒にやろ！」と話しかけます。
-5. 終わるときは「共有を停止」を押すか、AsoboLink を閉じます。
+5. 終わるときは「共有を停止」を押すか、AlwaysDuo を閉じます。
 
 共有されるもの
 ・選んだウィンドウの映像と、入力したゲーム名だけです。
   通知、チャット、個人情報が映っていないか確認してください。
 ・AI が開いた画像は会話に含まれ、AI のオンラインサービスに送られます。
 ・音声の取得、ゲームの操作、ゲームのメモリの読み取りはしません。
-・AsoboLink のサーバーはありません。アプリからスキルへは、この PC の中
+・AlwaysDuo のサーバーはありません。アプリからスキルへは、この PC の中
   （127.0.0.1）で画像を渡します。
-・AI が開くための画像は %USERPROFILE%\.asobolink\sessions\.client\images に保存され、
+・AI が開くための画像は %USERPROFILE%\.alwaysduo\sessions\.client\images に保存され、
   15 分を過ぎたものは次の取得時に消します。遊び終わったあとに残った分は手で消せます。
 
 新しい版に替える
@@ -40,19 +40,19 @@ AsoboLink (Windows x64)
 ・排他フルスクリーンやキャプチャ保護のあるゲームは、黒い画面になることがあります。
 ・AI がスキルに気づかないときは、新しい会話で試してください。
 
-アプリから登録できないときは、Register-AsoboLink.cmd で初回の登録ができます。
+アプリから登録できないときは、Register-AlwaysDuo.cmd で初回の登録ができます。
 
 動作の確認（任意）
-Test-AsoboLink.cmd は、実際の登録や共有に触れずに動作を調べます。約 1 分かかります。
+Test-AlwaysDuo.cmd は、実際の登録や共有に触れずに動作を調べます。約 1 分かかります。
 PowerShell で次を順に実行すると、AI が使うコマンドを手で試せます。
 CURSOR は直前の結果の cursor に置き換えてください。AI と話している間は使わないでください。
-  .\asobolink.cmd discover
-  .\asobolink.cmd join
-  .\asobolink.cmd watch CURSOR
-  .\asobolink.cmd observe --high
-  .\asobolink.cmd replay 5
-  .\asobolink.cmd stop
-共有が切れた理由は %USERPROFILE%\.asobolink\sessions\share-diagnostics.jsonl に残ります。
+  .\alwaysduo.cmd discover
+  .\alwaysduo.cmd join
+  .\alwaysduo.cmd watch CURSOR
+  .\alwaysduo.cmd observe --high
+  .\alwaysduo.cmd replay 5
+  .\alwaysduo.cmd stop
+共有が切れた理由は %USERPROFILE%\.alwaysduo\sessions\share-diagnostics.jsonl に残ります。
 時刻、理由、失敗回数だけで、画像やゲーム名は含みません。
 
-https://github.com/MESON-inc/AsoboLink
+https://github.com/MESON-inc/AlwaysDuo

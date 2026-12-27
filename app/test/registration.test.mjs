@@ -8,13 +8,13 @@ import {registration,source,name} from "../../skill/registration.mjs";
 import {copyFolder,removeFolder} from "./files.mjs";
 
 function fixture(t) {
-  const home=mkdtempSync(join(tmpdir(),"al 連携-"));
+  const home=mkdtempSync(join(tmpdir(),"ad 連携-"));
   t.after(()=>removeFolder(home));
   const root=join(home,"Game 100%");
   const folder=join(root,"resources","app","skill",name);
   copyFolder(source,folder);
-  const exe=join(root,"AsoboLink.exe");
-  const wrapper=join(folder,"scripts","asobolink.cmd");
+  const exe=join(root,"AlwaysDuo.exe");
+  const wrapper=join(folder,"scripts","alwaysduo.cmd");
   const api=registration({home,folder,exe});
   return {api,home,folder,exe,wrapper};
 }
@@ -72,7 +72,7 @@ test("conflicting folders and unrelated links cannot be replaced or removed",t=>
 });
 
 test("the command line installer registers once and protects an unrelated folder",t=>{
-  const home=mkdtempSync(join(tmpdir(),"al-reg-"));
+  const home=mkdtempSync(join(tmpdir(),"ad-reg-"));
   t.after(()=>removeFolder(home));
   // Register a copy, so that no test holds a link to the installed skill.
   const skill=join(home,"skill");
@@ -90,7 +90,7 @@ test("the command line installer registers once and protects an unrelated folder
 });
 
 test("removing a test folder never deletes files behind a link",t=>{
-  const root=mkdtempSync(join(tmpdir(),"al 掃除-"));
+  const root=mkdtempSync(join(tmpdir(),"ad 掃除-"));
   t.after(()=>removeFolder(root));
   const installed=join(root,"installed"),home=join(root,"home");
   mkdirSync(join(installed,"scripts"),{recursive:true});

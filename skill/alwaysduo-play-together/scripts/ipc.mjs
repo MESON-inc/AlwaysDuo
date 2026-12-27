@@ -1,4 +1,4 @@
-// Local AL1 transport. Only the port is discovery metadata. The session
+// Local AD1 transport. Only the port is discovery metadata. The session
 // credential is separate, private, ephemeral and never part of CLI output.
 import {connect} from 'node:net'
 import {randomUUID} from 'node:crypto'
@@ -21,7 +21,7 @@ function exchange(port,key,command){
     const max=command.startsWith('latest ')?8388608+65540:command.startsWith('image ')?8388608:1048576
     socket.setTimeout(1400,fail)
     socket.on('error',fail)
-    socket.on('connect',()=>socket.write('AL1 '+key+' '+command+'\n'))
+    socket.on('connect',()=>socket.write('AD1 '+key+' '+command+'\n'))
     socket.on('data',data=>{
       size+=data.length
       if(size>max+4)return fail()
@@ -67,11 +67,11 @@ export async function localPeer(dir){
     await privateDirectory(gallery)
     // CLI-only cache. Locks, failed housekeeping and old files are harmless.
     for(const name of await readdir(gallery).catch(()=>[])){
-      const match=/^al-(\d{13})-[a-f0-9-]{36}\.jpg$/.exec(name)
+      const match=/^ad-(\d{13})-[a-f0-9-]{36}\.jpg$/.exec(name)
       if(match && Date.now()-Number(match[1])>15*60*1000)await unlink(join(gallery,name)).catch(()=>{})
     }
     for(let attempt=0;;attempt++){
-      const path=join(gallery,'al-'+Date.now()+'-'+randomUUID()+'.jpg')
+      const path=join(gallery,'ad-'+Date.now()+'-'+randomUUID()+'.jpg')
       try{await writeFile(path,bytes,{mode:0o600,flag:'wx'});return path}
       catch(e){if(attempt)throw e;await sleep(60)}
     }

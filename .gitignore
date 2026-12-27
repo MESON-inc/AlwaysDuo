@@ -4,6 +4,6 @@ app/dist/
 .env
 .env.*
 # Written by the app when it registers the skill on Windows.
-skill/asobolink-play-together/scripts/asobolink.cmd
+skill/alwaysduo-play-together/scripts/alwaysduo.cmd
 # Local review records
 .specworkflow/

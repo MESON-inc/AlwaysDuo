@@ -1,5 +1,5 @@
 const { contextBridge, ipcRenderer } = require("electron");
-const invoke = name => (...args) => ipcRenderer.invoke("asobolink:" + name, ...args);
+const invoke = name => (...args) => ipcRenderer.invoke("alwaysduo:" + name, ...args);
 contextBridge.exposeInMainWorld("share", {
   skill: invoke("skill"),
   settings: invoke("settings"), configure: invoke("configure"),

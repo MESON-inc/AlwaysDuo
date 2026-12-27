@@ -2,4 +2,4 @@
 set -eu
 here=$(CDPATH= cd -P "$(dirname "$0")" && pwd -P)
 export ELECTRON_RUN_AS_NODE=1
-exec "$here/../../../../../MacOS/AsoboLink" "$here/asobolink.mjs" "$@"
+exec "$here/../../../../../MacOS/AlwaysDuo" "$here/alwaysduo.mjs" "$@"
