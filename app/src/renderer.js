@@ -1,4 +1,3 @@
-import { drawLandscape } from "./scenery.js";
 import { setup } from "./setup.js";
 import { WindowHistory, current, fit } from "./grid.js";
 import { captureSettings, cleanTitle, presets } from "./settings.js";
@@ -224,6 +223,5 @@ ui.tune.onclick=()=>ui.options.showModal();
 ui.closeOptions.onclick=()=>ui.options.close();
 ui.defaults.onclick=()=>configure(captureSettings());
 startLanguage(ui.language);
-drawLandscape(ui.empty);
 configure(await bridge.settings().catch(()=>null),false);
 await setup(ui,bridge,refresh);
