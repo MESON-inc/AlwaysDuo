@@ -1,0 +1,51 @@
+# How the app and the skill talk
+
+The app (publisher) and the CLI in the skill run on the same PC as the same user.
+The CLI is short-lived: every command connects, asks, prints one JSON object and exits.
+
+## Files
+
+Sharing creates `~/.asobolink/sessions/window-SESSION/`. `ASOBOLINK_SESSIONS` changes the parent folder. It is meant for tests: choose a folder only this user can open.
+
+| File | Content |
+| --- | --- |
+| `ipc-v1` | Port on `127.0.0.1`, chosen by the system |
+| `access.key` | 64 hex characters, new for every session. Never print or log it |
+
+The folder is private to the user (mode 0700, or an ACL with only the current SID on Windows).
+Both files are removed when sharing stops, or at the next start if the app was killed. Other programs of the same user are trusted.
+
+The CLI saves pictures in `.client/images` and removes its own files older than 15 minutes at the next capture.
+`share-diagnostics.jsonl` holds the time, a reason code and a failure count. It never holds pictures, titles or paths.
+
+## Requests
+
+One request per connection: `AL1 KEY COMMAND [ARGS]` and a line feed, up to 200 bytes.
+The reply is a 4-byte big-endian length and the payload. Length 0 means unavailable.
+A wrong key closes the connection without a reply.
+
+`VIEWER`, `TICKET`, `NONCE` and `ID` are 32 hex characters made by the CLI.
+
+| Command | Effect |
+| --- | --- |
+| `state` | Session as JSON (`asobolink.play/1`) |
+| `look`, `detail` | Ask for a new picture. `detail` allows up to 1280 px once |
+| `image FRAME` | JPEG of that frame |
+| `replay ID MS` | Ask for a sheet of up to 9 frames, then `image replay-ID`. `busy` while another one is being made |
+| `attach VIEWER`, `current`, `leave VIEWER` | Change, read or release the one active viewer |
+| `watch TICKET VIEWER` | Start a watch. It cancels the previous one. `cancelled` if VIEWER is not the active one |
+| `check TICKET VIEWER` | `ok` or `cancelled`. `-` checks the viewer only |
+| `next VIEWER TICKET` | When the next capture is due, as JSON, or `cancelled` |
+| `latest VIEWER TICKET NONCE` | `pending`, `expired`, `cancelled`, or a fresh capture |
+| `received VIEWER [TICKET NONCE]` | The picture was saved. Returns the interval in ms, `cancelled` or `expired` |
+| `image_error` | Saving failed. Goes to the diagnostics |
+
+A fresh capture is a 4-byte JSON length, the JSON and the JPEG.
+
+## Freshness
+
+`watch` without seconds never presents an old picture as the current one.
+It waits first and captures afterwards, so nothing is queued while the AI is thinking.
+A picture is accepted if it is at most 500 ms old when it is received, saved and confirmed.
+Otherwise the CLI asks once more, then returns `image: null` and `imageError: "stale_capture"`.
+`watchTiming` in the result shows each step as Unix time in milliseconds.

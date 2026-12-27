@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AsoboLink: play your games together with an AI</title>
+  <meta name="description" content="A free app that shows your game to an AI, so you can play and talk together. For Windows and Mac.">
+  <meta property="og:title" content="AsoboLink: play your games together with an AI">
+  <meta property="og:description" content="A free app that shows your game to an AI, so you can play and talk together.">
+  <meta property="og:image" content="https://meson-inc.github.io/AsoboLink/img/og.jpg">
+  <meta property="og:url" content="https://meson-inc.github.io/AsoboLink/en/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://meson-inc.github.io/AsoboLink/en/">
+  <link rel="alternate" hreflang="ja" href="https://meson-inc.github.io/AsoboLink/">
+  <link rel="alternate" hreflang="en" href="https://meson-inc.github.io/AsoboLink/en/">
+  <link rel="icon" href="../img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+2:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap top">
+    <img src="../img/icon.png" alt="">
+    <strong>AsoboLink</strong>
+    <a href="#start">Get started</a>
+    <a href="../" lang="ja" hreflang="ja">日本語</a>
+  </div>
+  <div class="wrap pitch">
+    <h1>Play your games together with an AI.</h1>
+    <p>AsoboLink shows the game you are playing to an AI. You talk while looking at the same screen, like with a friend on the sofa next to you.</p>
+    <!-- Supported AIs are named here and in the list under #start. -->
+    <p>It works with dots. It is free and adds nothing to your game.</p>
+    <div class="get">
+      <a class="button" href="https://github.com/MESON-inc/AsoboLink/releases/latest/download/AsoboLink-Windows-x64.zip">Download for Windows<small>x64</small></a>
+      <a class="button" href="https://github.com/MESON-inc/AsoboLink/releases/latest/download/AsoboLink-macOS-arm64.zip">Download for Mac<small>Apple Silicon</small></a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="talk">
+    <div class="wrap">
+      <h2>It sees the game, so you can just talk</h2>
+      <p class="lead">You do not have to describe what is happening. The AI answers from the screen you share.</p>
+      <div class="scene">
+        <figure>
+          <img src="../img/app-en.webp" width="1620" height="1026" alt="The AsoboLink window, with the game preview on the left and the window and watch settings on the right">
+          <figcaption>The AsoboLink window. The game shown is an illustration.</figcaption>
+        </figure>
+        <dl class="lines">
+          <dt>You</dt>
+          <dd>“Let’s play a game together!”</dd>
+          <dd class="how">That is all it takes for the AI to start watching.</dd>
+          <dt>You</dt>
+          <dd>“Where did I fall just now?”</dd>
+          <dd class="how">The AI can look back at frames from up to 15 seconds ago.</dd>
+          <dt>You</dt>
+          <dd>“What does this card say?”</dd>
+          <dd class="how">For small text, it takes one more look in higher quality.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <h2>Get started</h2>
+      <p class="lead">Do this once, on the PC you play on.</p>
+      <ol class="steps">
+        <li><div>
+          <h3>Connect your AI to your gaming PC</h3>
+          <p>Allow a supported AI to use this PC.</p>
+          <ul>
+            <li>dots: available on ChatGPT Plus, Pro, Business and Enterprise as of December 2026. See <a href="https://openai.com/index/introducing-dots/">OpenAI’s introduction</a> for the latest.</li>
+          </ul>
+        </div></li>
+        <li><div>
+          <h3>Open AsoboLink</h3>
+          <div class="os">
+            <div>
+              <h4>Windows</h4>
+              <p>Extract the whole ZIP and open <code>AsoboLink.exe</code>. If you see “Windows protected your PC”, choose “More info”, then “Run anyway”.</p>
+            </div>
+            <div>
+              <h4>Mac</h4>
+              <p>Move <code>AsoboLink.app</code> to Applications, then open it. If macOS blocks it, choose “Open Anyway” in System Settings, under Privacy &amp; Security. Allow Screen Recording there too.</p>
+            </div>
+          </div>
+          <p>These warnings can appear because the Windows app has no publisher signature and the Mac app is not notarized by Apple. To check that a file is genuine, compare it with the SHA-256 on the <a href="https://github.com/MESON-inc/AsoboLink/releases/latest">release page</a>.</p>
+        </div></li>
+        <li><div>
+          <h3>Press “Register the skill”</h3>
+          <p>This lets your AI read how to use AsoboLink. Registering does not share your screen. Keep the app in the same place afterwards.</p>
+        </div></li>
+        <li><div>
+          <h3>Choose your game and press “Start sharing”</h3>
+          <p>Run the game in windowed or borderless mode. Check the preview, start sharing, then say “Let’s play a game together!” to your AI.</p>
+        </div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="share">
+    <div class="wrap">
+      <h2>Only the window you choose</h2>
+      <div class="pair">
+        <div>
+          <h3>What the AI can see</h3>
+          <ul class="plain">
+            <li>The picture in the window you chose</li>
+            <li>The game name you entered</li>
+          </ul>
+          <p class="lead">Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots). Before you share, check that no notifications, chat or personal details are visible.</p>
+        </div>
+        <div>
+          <h3>What AsoboLink does not do</h3>
+          <ul class="plain">
+            <li>Control your game</li>
+            <li>Record audio</li>
+            <li>Read the game’s memory or add files to it</li>
+            <li>Capture other windows or the whole desktop</li>
+            <li>Send anything to an AsoboLink server (there is none)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div class="answers">
+        <details>
+          <summary>Which AI does it work with?</summary>
+          <p>AsoboLink supports the AIs listed under <a href="#start">Get started</a>. Another AI may work if it can read skills, run commands and open images on the same PC, but we have not checked any.</p>
+        </details>
+        <details>
+          <summary>Does it work with every game?</summary>
+          <p>It works with games in windowed or borderless mode. Games in exclusive fullscreen, or games that block screen capture, may appear black.</p>
+        </details>
+        <details>
+          <summary>The AI does not respond</summary>
+          <p>Check that AsoboLink says “Sharing”. Right after you register the skill, it can help to start a new conversation.</p>
+        </details>
+        <details>
+          <summary>The AI reacts late</summary>
+          <p>Choose “Speed” in the watch settings to let the AI look more often. The delay also depends on the conversation and on how long the AI takes to read a picture.</p>
+        </details>
+        <details>
+          <summary>How do I stop?</summary>
+          <p>Press “Stop sharing” or close AsoboLink. To disconnect your AI as well, open “Skill registered”, unregister, then delete the app. Pictures the AI looked at can remain in <code>.asobolink</code> in your user folder. You can delete that folder.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="dev">
+    <div class="wrap">
+      <h2>For developers</h2>
+      <p>The source code is on <a href="https://github.com/MESON-inc/AsoboLink">GitHub</a>. Report problems and ideas in <a href="https://github.com/MESON-inc/AsoboLink/issues">Issues</a>.</p>
+      <p>We are preparing a Unity SDK that lets your own game tell the AI what is happening in it.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>© 2026 <a href="https://meson.tokyo">MESON, Inc.</a> <a href="https://github.com/MESON-inc/AsoboLink/blob/main/LICENSE">MIT License</a></p>
+    <p>AsoboLink is not an OpenAI product and is not affiliated with or endorsed by OpenAI. ChatGPT and dots are services of OpenAI.</p>
+  </div>
+</footer>
+</body>
+</html>

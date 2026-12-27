@@ -1,5 +1,67 @@
+<p align="center"><img src="docs/img/hero.webp" alt="A player and a cream-white cat sit side by side on a sofa, watching a game on a large screen"></p>
+
 # AsoboLink
 
-AsoboLink shares the game window you choose with an AI assistant on the same PC, so you can play together.
+[日本語](README.ja.md) | [Website](https://meson-inc.github.io/AsoboLink/en/) | [Download](https://github.com/MESON-inc/AsoboLink/releases/latest)
 
-普段遊んでいるゲームの画面を、同じ PC の AI アシスタントと共有して一緒に遊ぶためのアプリです。
+AsoboLink shows the game you are playing to your AI, so you can play and talk together. You choose one window, check the preview, and say "Let's play a game together!"
+
+- Works with ordinary games in windowed or borderless mode. It adds nothing to the game.
+- The AI can look at the current screen, look closer at small text, and look back up to 15 seconds.
+- It watches and talks. It does not control the game or record audio.
+
+| | |
+| --- | --- |
+| Supported AI | dots (OpenAI) |
+| Supported systems | Windows x64, macOS on Apple Silicon |
+
+## Get started
+
+1. Connect dots to your gaming PC and allow it to use the PC. See [OpenAI's introduction to dots](https://openai.com/index/introducing-dots/).
+2. Download AsoboLink from [Releases](https://github.com/MESON-inc/AsoboLink/releases/latest) and compare the file with the SHA-256 in the release notes.
+   - **Windows**: extract the whole ZIP to a folder that can stay there, then open `AsoboLink.exe`. If you see "Windows protected your PC", choose "More info", then "Run anyway".
+   - **Mac**: move `AsoboLink.app` to Applications first, then open it. If macOS blocks it, choose "Open Anyway" in System Settings under Privacy & Security. Allow Screen Recording there too.
+3. Press "Register the skill". Do not move the app afterwards.
+4. Choose your game window, press "Open preview", check it, and press "Start sharing".
+5. Say "Let's play a game together!" to your dot.
+
+The warnings can appear because the Windows app has no publisher signature and the Mac app is not notarized by Apple.
+
+## What is shared
+
+Only the window you choose and the game name you enter. Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots), so check the preview for notifications, chat and personal details. There is no AsoboLink server: the app hands pictures to the skill over `127.0.0.1` on your PC. Programs running as the same user on your PC are trusted.
+
+Pictures for the AI are saved in `~/.asobolink/sessions/.client/images`. Those older than 15 minutes are removed at the next capture. You can delete the rest by hand.
+
+Exclusive fullscreen games and games that block screen capture may appear black.
+
+## Repository
+
+| Folder | Content |
+| --- | --- |
+| [`app/`](app) | The desktop app (Electron) |
+| [`skill/`](skill) | The skill and the CLI the AI uses. [How they talk to the app](skill/PROTOCOL.md) |
+| [`docs/`](docs) | The website |
+
+## Development
+
+You need Node.js 22.12 or later.
+
+```sh
+cd app
+npm ci
+npm start                    # open the app
+npm test
+npm run package -- win32     # or darwin. Writes to app/dist
+```
+
+Build the Mac package on a Mac. "Register the skill" also works when you run from source and links to this repository.
+For a first registration without the app window, run `node skill/register.mjs`. To move from the source version to a downloaded app, unregister in the source version first.
+
+Report problems and ideas in [Issues](https://github.com/MESON-inc/AsoboLink/issues). We are preparing a Unity SDK that lets your own game tell the AI what is happening in it.
+
+## License
+
+[MIT](LICENSE) © 2026 MESON, Inc.
+
+AsoboLink is not an OpenAI product and is not affiliated with or endorsed by OpenAI. ChatGPT and dots are services of OpenAI.
