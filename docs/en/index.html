@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AlwaysDuo: play your games together with an AI</title>
-  <meta name="description" content="A free app that shows your game to an AI, so you can play and talk together. For Windows and Mac.">
-  <meta property="og:title" content="AlwaysDuo: play your games together with an AI">
-  <meta property="og:description" content="A free app that shows your game to an AI, so you can play and talk together.">
-  <meta property="og:image" content="https://meson-inc.github.io/AlwaysDuo/img/og.jpg">
+  <title>AlwaysDuo | A desktop app that shows your game to your AI</title>
+  <meta name="description" content="A free desktop app that shows the game you are playing to your AI assistant, so you can talk about what is on screen while you play. For Windows and Mac.">
+  <meta name="theme-color" content="#080a1f">
+  <meta property="og:title" content="AlwaysDuo | A desktop app that shows your game to your AI">
+  <meta property="og:description" content="A free desktop app that shows the game you are playing to your AI assistant, so you can talk about what is on screen while you play. For Windows and Mac.">
+  <meta property="og:image" content="https://meson-inc.github.io/AlwaysDuo/img/og-en.jpg">
   <meta property="og:url" content="https://meson-inc.github.io/AlwaysDuo/en/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
@@ -17,158 +18,271 @@
   <link rel="icon" href="../img/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+2:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&display=swap">
   <link rel="stylesheet" href="../style.css">
+  <script type="module" src="../page.js"></script>
 </head>
 <body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="wordmark" viewBox="0 0 608 106"><path d="M4 84.5 38 11l34 73.5M16 60h44M90 4v80.5M106 30l19 44 22-44 22 44 19-44M254 30v54.5M254 55a25 25 0 1 1-50 0 25 25 0 0 1 50 0M270 30l26 50M322 30l-29 58q-6 13-19 13h-6"/><path transform="translate(8)" d="M373 42c-4-8-12-12-22-12-12 0-20 5-20 13 0 9 10 10.5 21 12 12 1.5 23 3 23 12.5 0 8.5-10 12.5-22 12.5-13 0-21-5-25-13"/><path transform="translate(11)" d="M400 10h22c27 0 43 13 43 35s-16 35-43 35h-22zM484 30v28c0 14 9 22 22 22 14 0 23-8 23-22M529 30v54.5M592 55a24 25 0 1 1-48 0 24 25 0 0 1 48 0"/></symbol>
+</svg>
 <header class="hero">
-  <div class="wrap top">
-    <img src="../img/icon.png" alt="">
-    <strong>AlwaysDuo</strong>
+  <nav class="wrap">
+    <svg class="wordmark" role="img" aria-label="AlwaysDuo"><use href="#wordmark"/></svg>
+    <a href="#how">How it works</a>
+    <a href="#stream">For streamers</a>
     <a href="#start">Get started</a>
     <a href="../" lang="ja" hreflang="ja">日本語</a>
-  </div>
+  </nav>
   <div class="wrap pitch">
-    <h1>Play your games together with an AI.</h1>
-    <p>AlwaysDuo shows the game you are playing to an AI. You talk while looking at the same screen, like with a friend on the sofa next to you.</p>
-    <!-- Supported AIs are named here and in the list under #start. -->
-    <p>It works with dots. It is free and adds nothing to your game.</p>
-    <div class="get">
-      <a class="button" href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-Windows-x64.zip">Download for Windows<small>x64</small></a>
-      <a class="button" href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-macOS-arm64.zip">Download for Mac<small>Apple Silicon</small></a>
+    <div>
+      <p class="kind">A free desktop app for Windows and Mac</p>
+      <h1>Play your games<br>with your AI</h1>
+    </div>
+    <div>
+      <p>AlwaysDuo is a tool that shows the game you are playing to your AI assistant. It sees the same screen you do, so you can talk about the game while you play.</p>
+      <div class="get">
+        <button class="button" data-copy="Copied. Now send it to your AI">Copy the setup request</button>
+        <a href="#start">See how to set it up</a>
+      </div>
     </div>
   </div>
+  <div class="wrap demo" role="img" aria-label="AlwaysDuo in use. The app on the left previews a game, and a conversation with the AI runs on the right. Asked about a fall, the AI looks at the last nine frames and says the jump was too early.">
+    <div class="appwin">
+      <div class="bar"><svg class="wordmark"><use href="#wordmark"/></svg><span>Skill registered</span></div>
+      <div class="stage">
+        <div class="stagehead"><span>Preview</span><em>Sharing</em></div>
+        <canvas id="game"></canvas>
+      </div>
+      <div class="panel">
+        <div class="card">
+          <b>Share your game</b>
+          <small>Window to share</small><span class="field">Lantern Ravine</span>
+          <small>Game name for the AI</small><span class="field">Lantern Ravine</span>
+        </div>
+        <span class="stop">Stop sharing</span>
+      </div>
+    </div>
+    <div class="chatwin">
+      <div class="chathead">Your AI</div>
+      <p class="me" data-from=".6">Let’s play a game together!</p>
+      <p data-from="2.2">Sure. That moon is huge.</p>
+      <p class="me" data-from="6.4">Why did I fall just now?</p>
+      <figure data-from="7.6"><canvas id="replay" width="720" height="405" data-columns="3" data-times="[3.3,3.55,3.8,4.05,4.3,4.55,4.8,5.05,5.3]"></canvas><figcaption>Looked back at the last frames</figcaption></figure>
+      <p data-from="9">You jumped a little early. You should make it if you run closer to the edge first.</p>
+      <p data-from="16.4">You made it!</p>
+    </div>
+  </div>
+  <p class="wrap note">The game and the conversation are samples made for this page. Replies take longer in real use. <button id="toggle" data-pause="Pause" data-play="Play"></button></p>
 </header>
+
 <main>
-  <section class="talk">
-    <div class="wrap">
-      <h2>It sees the game, so you can just talk</h2>
-      <p class="lead">You do not have to describe what is happening. The AI answers from the screen you share.</p>
-      <div class="scene">
-        <figure>
-          <img src="../img/app-en.webp" width="1620" height="1026" alt="The AlwaysDuo window, with the game preview on the left and the window and watch settings on the right">
-          <figcaption>The AlwaysDuo window. The game shown is an illustration.</figcaption>
-        </figure>
-        <dl class="lines">
-          <dt>You</dt>
-          <dd>“Let’s play a game together!”</dd>
-          <dd class="how">That is all it takes for the AI to start watching.</dd>
-          <dt>You</dt>
-          <dd>“Where did I fall just now?”</dd>
-          <dd class="how">The AI can look back at frames from up to 15 seconds ago.</dd>
-          <dt>You</dt>
-          <dd>“What does this card say?”</dd>
-          <dd class="how">For small text, it takes one more look in higher quality.</dd>
-        </dl>
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>A tool that sits between your game and your AI</h2>
+    <p class="lead">AlwaysDuo captures the game window you choose and hands the picture to the AI you already use.</p>
+    <ol class="flowline">
+      <li>
+        <div class="pic"><div class="mini"><i></i><canvas width="640" height="340" data-times="[2.02]"></canvas></div></div>
+        <h3>Your game</h3>
+        <p>Run it in windowed or borderless mode. You do not need to modify the game.</p>
+      </li>
+      <li>
+        <div class="pic"><div class="card"><small>Window to share</small><span class="field">Lantern Ravine</span><span class="go">Start sharing</span></div></div>
+        <h3>AlwaysDuo</h3>
+        <p>Choose the window to show and press “Start sharing”.</p>
+      </li>
+      <li>
+        <div class="pic talkpic"><p class="me">How do I beat this one?</p><p>Try hitting it when it lowers the shield</p></div>
+        <h3>Your AI</h3>
+        <p>It looks at the shared screen while you talk. AlwaysDuo currently supports dots by OpenAI.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="see">
+  <div class="wrap">
+    <h2>Things you can ask while you play</h2>
+    <p class="lead">You do not have to describe what happened. The AI answers from pictures like the ones below.</p>
+    <div class="moments">
+      <article class="big">
+        <canvas width="1500" height="1125" data-columns="3" data-times="[13.1,13.3,13.5,13.7,13.9,14.1,14.3,14.5,14.7]" role="img" aria-label="Nine frames of a jump, in order from the top left"></canvas>
+        <h3>“Did you see that jump?”</h3>
+        <p>The AI can look back up to 15 seconds as a set of nine frames. It also helps when you want to work out why you lost.</p>
+      </article>
+      <article>
+        <div class="item" aria-hidden="true">
+          <strong>Keeper’s Lantern</strong><small>Relic  ★★★★</small>
+          <p>Raise it to reveal moon steps for 3 seconds. They stay while you keep running.</p>
+        </div>
+        <h3>“How do I use this item?”</h3>
+        <p>When the text is too small to read, the AI takes another look in higher quality.</p>
+      </article>
+      <article>
+        <div class="flow">
+          <canvas width="960" height="180" data-columns="3" data-times="[14.2,15.8,17.4]" aria-hidden="true"></canvas>
+          <canvas width="960" height="432" data-times="[18.2]" role="img" aria-label="The current screen, with three frames from the last five seconds above it"></canvas>
+        </div>
+        <h3>“Which way should I go?”</h3>
+        <p>The last five seconds come with the current screen, so the AI can see how you got there.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="stream" id="stream">
+  <div class="wrap">
+    <div>
+      <h2>Someone to talk to on a solo stream</h2>
+      <p class="lead">It is easier to keep talking when chat is quiet or a level is loading. The AI sees the same screen, so you can talk about the play that just happened.</p>
+      <dl>
+        <dt>Nothing appears on your stream</dt>
+        <dd>AlwaysDuo does not draw anything over your game or your stream.</dd>
+        <dt>The AI only sees the game</dt>
+        <dd>Only the window you choose is shared. Your streaming software and DMs are not.</dd>
+        <dt>You can put the AI’s voice on stream</dt>
+        <dd>If you talk with your AI by voice, capture the audio of its app in your streaming software.</dd>
+      </dl>
+    </div>
+    <figure>
+      <div class="desk" aria-hidden="true">
+        <div class="win game"><b>Game</b><canvas width="900" height="560" data-times="[3]" data-anchor=".45"></canvas><em>Your AI sees this</em></div>
+        <div class="win chat"><b>Chat</b><i></i><i></i><i></i><i></i></div>
+        <div class="win dm"><b>DM</b><i></i><i></i></div>
+        <div class="win soft"><b>Streaming software</b><i></i><i></i></div>
+      </div>
+      <figcaption>An example of a desktop during a stream. Only the window with the yellow frame is shared.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="start" id="start">
+  <div class="wrap">
+    <h2>Ask your AI to set it up</h2>
+    <p class="lead">Send this to the AI that is connected to your gaming PC.</p>
+    <div class="ask">
+      <p id="prompt">Please set up AlwaysDuo on this gaming PC. The steps are at https://meson-inc.github.io/AlwaysDuo/setup.md. Before you start, tell me briefly what you will do and wait for my answer. When you are done, tell me what is left for me to do.</p>
+      <button class="button" data-copy="Copied">Copy</button>
+    </div>
+    <p class="fine">Anyone can read <a href="../setup.md">the steps your AI follows</a>.</p>
+    <p class="fine need"><b>What you need first</b> AlwaysDuo supports <a href="https://openai.com/index/introducing-dots/">dots by OpenAI</a>. Connect it to your gaming PC and allow it to use the PC. See OpenAI’s page for the plans that include it. It runs on Windows (x64) and Mac (Apple Silicon).</p>
+
+    <div class="split">
+      <div class="theirs">
+        <h3>Your AI does</h3>
+        <ul>
+          <li>Downloads the app from GitHub and checks that the file matches the release</li>
+          <li>Unpacks it and puts it in place</li>
+          <li>Registers the skill it uses to look at your game</li>
+          <li>Checks that it works and opens the app</li>
+        </ul>
+      </div>
+      <div class="yours">
+        <h3>You do</h3>
+        <ul>
+          <li>Read the plan and say yes or no</li>
+          <li>Decide whether to open the app if your system shows a warning. On a Mac, allow Screen Recording</li>
+          <li>Choose your game window, check the preview and press “Start sharing”</li>
+          <li>Say “Let’s play a game together!”</li>
+        </ul>
       </div>
     </div>
-  </section>
 
-  <section id="start">
-    <div class="wrap">
-      <h2>Get started</h2>
-      <p class="lead">Do this once, on the PC you play on.</p>
-      <ol class="steps">
-        <li><div>
-          <h3>Connect your AI to your gaming PC</h3>
-          <p>Allow a supported AI to use this PC.</p>
-          <ul>
-            <li>dots: available on ChatGPT Plus, Pro, Business and Enterprise as of December 2026. See <a href="https://openai.com/index/introducing-dots/">OpenAI’s introduction</a> for the latest.</li>
-          </ul>
-        </div></li>
-        <li><div>
-          <h3>Open AlwaysDuo</h3>
-          <div class="os">
-            <div>
-              <h4>Windows</h4>
-              <p>Extract the whole ZIP and open <code>AlwaysDuo.exe</code>. If you see “Windows protected your PC”, choose “More info”, then “Run anyway”.</p>
-            </div>
-            <div>
-              <h4>Mac</h4>
-              <p>Move <code>AlwaysDuo.app</code> to Applications, then open it. If macOS blocks it, choose “Open Anyway” in System Settings, under Privacy &amp; Security. Allow Screen Recording there too.</p>
-            </div>
-          </div>
-          <p>These warnings can appear because the Windows app has no publisher signature and the Mac app is not notarized by Apple. To check that a file is genuine, compare it with the SHA-256 on the <a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest">release page</a>.</p>
-        </div></li>
-        <li><div>
-          <h3>Press “Register the skill”</h3>
-          <p>This lets your AI read how to use AlwaysDuo. Registering does not share your screen. Keep the app in the same place afterwards.</p>
-        </div></li>
-        <li><div>
-          <h3>Choose your game and press “Start sharing”</h3>
-          <p>Run the game in windowed or borderless mode. Check the preview, start sharing, then say “Let’s play a game together!” to your AI.</p>
-        </div></li>
+    <figure class="app">
+      <img src="../img/app-en.webp" width="1620" height="1074" loading="lazy" alt="The AlwaysDuo window, with the game preview on the left and the window and watch settings on the right">
+      <figcaption>The app window. You start and stop sharing yourself.</figcaption>
+    </figure>
+
+    <details>
+      <summary>Set it up yourself</summary>
+      <ol>
+        <li>Download the app for <a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-Windows-x64.zip">Windows</a> or <a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-macOS-arm64.zip">Mac</a>.</li>
+        <li>On Windows, extract the whole ZIP to a folder that can stay there and open <code>AlwaysDuo.exe</code>. On a Mac, move <code>AlwaysDuo.app</code> to Applications, then open it.</li>
+        <li>If you see a warning, choose “More info”, then “Run anyway” on Windows. On a Mac, choose “Open Anyway” in System Settings under Privacy &amp; Security, and allow Screen Recording there.</li>
+        <li>Press “Register the skill”. Keep the app in the same place afterwards.</li>
       </ol>
-    </div>
-  </section>
+      <p>Warnings can appear because the Windows app has no publisher signature and the Mac app is not notarized by Apple. To check that a file is genuine, compare it with the SHA-256 on the <a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest">release page</a>.</p>
+    </details>
+  </div>
+</section>
 
-  <section class="share">
-    <div class="wrap">
-      <h2>Only the window you choose</h2>
-      <div class="pair">
-        <div>
-          <h3>What the AI can see</h3>
-          <ul class="plain">
-            <li>The picture in the window you chose</li>
-            <li>The game name you entered</li>
-          </ul>
-          <p class="lead">Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots). Before you share, check that no notifications, chat or personal details are visible.</p>
-        </div>
-        <div>
-          <h3>What AlwaysDuo does not do</h3>
-          <ul class="plain">
-            <li>Control your game</li>
-            <li>Record audio</li>
-            <li>Read the game’s memory or add files to it</li>
-            <li>Capture other windows or the whole desktop</li>
-            <li>Send anything to an AlwaysDuo server (there is none)</li>
-          </ul>
-        </div>
+<section class="safe">
+  <div class="wrap">
+    <h2>It does not touch the game itself</h2>
+    <div class="pair">
+      <div>
+        <h3>What AlwaysDuo does not do</h3>
+        <ul>
+          <li>Control your game</li>
+          <li>Read the game’s memory or add files to it</li>
+          <li>Record audio</li>
+          <li>Capture other windows or the whole desktop</li>
+          <li>Send data to MESON (AlwaysDuo has no server)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What your AI gets</h3>
+        <ul>
+          <li>The picture in the window you choose</li>
+          <li>The game name you enter</li>
+        </ul>
+        <p>Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots). Before you share, check that no notifications, chat or personal details are visible.</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section>
-    <div class="wrap">
-      <h2>Questions</h2>
-      <div class="answers">
-        <details>
-          <summary>Which AI does it work with?</summary>
-          <p>AlwaysDuo supports the AIs listed under <a href="#start">Get started</a>. Another AI may work if it can read skills, run commands and open images on the same PC, but we have not checked any.</p>
-        </details>
-        <details>
-          <summary>Does it work with every game?</summary>
-          <p>It works with games in windowed or borderless mode. Games in exclusive fullscreen, or games that block screen capture, may appear black.</p>
-        </details>
-        <details>
-          <summary>The AI does not respond</summary>
-          <p>Check that AlwaysDuo says “Sharing”. Right after you register the skill, it can help to start a new conversation.</p>
-        </details>
-        <details>
-          <summary>The AI reacts late</summary>
-          <p>Choose “Speed” in the watch settings to let the AI look more often. The delay also depends on the conversation and on how long the AI takes to read a picture.</p>
-        </details>
-        <details>
-          <summary>How do I stop?</summary>
-          <p>Press “Stop sharing” or close AlwaysDuo. To disconnect your AI as well, open “Skill registered”, unregister, then delete the app. Pictures the AI looked at can remain in <code>.alwaysduo</code> in your user folder. You can delete that folder.</p>
-        </details>
-      </div>
+<section class="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div>
+      <details>
+        <summary>Can I get banned for using it?</summary>
+        <p>AlwaysDuo only captures the picture and does not change the game’s program. Still, each game’s operator makes the rules. Some games and tournaments do not allow outside advice during a match, so check before you use it in ranked play or a tournament.</p>
+      </details>
+      <details>
+        <summary>Will it slow my game down?</summary>
+        <p>By default it takes 5 frames a second, scaled down to at most 960 pixels on the long side. The effect depends on your PC and your game. If it feels heavy, lower the frame rate and the picture size under Details.</p>
+      </details>
+      <details>
+        <summary>How fast does it react?</summary>
+        <p>By default it looks about every 5 seconds, or every 2 with “Speed”. The conversation and the time it takes to read a picture add to that, so do not count on it for split-second calls.</p>
+      </details>
+      <details>
+        <summary>Does it work with every game?</summary>
+        <p>It works with games in windowed or borderless mode. Games in exclusive fullscreen, or games that block screen capture, may appear black.</p>
+      </details>
+      <details>
+        <summary>Does it work with an AI other than dots?</summary>
+        <p>Another AI may work if it can read skills, run commands and open images on the same PC, but we have not checked any.</p>
+      </details>
+      <details>
+        <summary>The AI does not respond</summary>
+        <p>Check that AlwaysDuo says “Sharing”. Right after the skill is registered, it can help to start a new conversation.</p>
+      </details>
+      <details>
+        <summary>How do I stop or remove it?</summary>
+        <p>Press “Stop sharing” or close AlwaysDuo. To remove it, unregister under “Skill registered”, then delete the app. Pictures the AI looked at may remain in <code>.alwaysduo</code> in your user folder. You can delete that folder.</p>
+      </details>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="dev">
-    <div class="wrap">
-      <h2>For developers</h2>
-      <p>The source code is on <a href="https://github.com/MESON-inc/AlwaysDuo">GitHub</a>. Report problems and ideas in <a href="https://github.com/MESON-inc/AlwaysDuo/issues">Issues</a>.</p>
-      <p>We are preparing a Unity SDK that lets your own game tell the AI what is happening in it.</p>
-    </div>
-  </section>
+<section class="last">
+  <div class="wrap">
+    <h2>Ask your AI to get started</h2>
+    <button class="button" data-copy="Copied. Now send it to your AI">Copy the setup request</button>
+  </div>
+</section>
 </main>
 <footer>
   <div class="wrap">
-    <p>© 2026 <a href="https://meson.tokyo">MESON, Inc.</a> <a href="https://github.com/MESON-inc/AlwaysDuo/blob/main/LICENSE">MIT License</a></p>
+    <p>AlwaysDuo is open source. The code is on <a href="https://github.com/MESON-inc/AlwaysDuo">GitHub</a>. Report problems and ideas in <a href="https://github.com/MESON-inc/AlwaysDuo/issues">Issues</a>. We are also preparing a Unity SDK that lets your own game tell the AI what is happening in it.</p>
+    <p>© 2026 <a href="https://www.meson.tokyo/">MESON, Inc.</a>　<a href="https://github.com/MESON-inc/AlwaysDuo/blob/main/LICENSE">MIT License</a></p>
     <p>AlwaysDuo is not an OpenAI product and is not affiliated with or endorsed by OpenAI. ChatGPT and dots are services of OpenAI.</p>
   </div>
 </footer>
+<p id="copied" class="symbols" role="status"></p>
 </body>
 </html>
