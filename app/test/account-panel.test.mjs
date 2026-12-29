@@ -34,7 +34,7 @@ async function fixture(mode,dev=true,replies={},justAgreed=true){
     }
     if(action==="usage" && usage!==undefined)return usage;
     if(action==="usage")return mode==="offline"?null:signed?
-      {limitMs:3600000,remainingMs:3000000}:{limitMs:900000,remainingMs:300000};
+      {limitMs:3600000,remainingMs:3000000}:{limitMs:1800000,remainingMs:1200000};
     if(action==="googleStatus")return signed?{email,expired:mode==="expired"}:{guest:true};
     if(action==="googleStart")return mode==="off"?{unavailable:true}:{opened:true};
     if(action==="googlePreview"){
@@ -124,8 +124,8 @@ test("create, guest transfer and resume each require their own explicit confirma
 test("the account summary switches from guest to free without resetting today's use",async()=>{
   const {ui,check}=await fixture("link");
   await ui.accountButton.onclick();
-  assert.equal(ui.usageLeft.textContent,"5 min left");
-  assert.equal(ui.usageCap.textContent,"15 min per day");
+  assert.equal(ui.usageLeft.textContent,"20 min left");
+  assert.equal(ui.usageCap.textContent,"30 min per day");
   assert.equal(ui.paidSoon.hidden,true);
   ui.loginAgree.checked=true;ui.loginAgree.onchange();
   await ui.googleStart.onclick();

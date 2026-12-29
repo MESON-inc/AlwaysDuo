@@ -4,7 +4,7 @@
 
 このガイドは「AIを接続」があるビルド向けです。クラウドの提供状況はリリースごとに異なります。旧版の「スキルを登録」はローカル接続です。
 
-初回は「ゲストで始める」または「Googleでログイン」を選びます。クラウド共有はゲストが1日15分、ログイン後は1日60分です。本番版の MCP URL は `https://api.alwaysduo.workers.dev/play/mcp` です。DEV 版の登録は本番版と別に管理されます。後から右上の「ゲスト」→「Googleでログイン」で、ログインの確認コードを入力します。初めて引き継ぐときは、表示されたアドレスを確認してください。AI 登録・連携した PC・利用時間はゲストには戻せません。既存のアカウントにログインした場合、この PC のゲストデータは別に残ります。
+初回は「ゲストで始める」または「Googleでログイン」を選びます。クラウド共有はゲストが1日30分、ログイン後は1日60分です。本番版の MCP URL は `https://api.alwaysduo.workers.dev/play/mcp` です。DEV 版の登録は本番版と別に管理されます。後から右上の「ゲスト」→「Googleでログイン」で、ログインの確認コードを入力します。初めて引き継ぐときは、表示されたアドレスを確認してください。AI 登録・連携した PC・利用時間はゲストには戻せません。既存のアカウントにログインした場合、この PC のゲストデータは別に残ります。
 
 初回はゲスト利用またはログイン後に接続方法を選びます。登録済みの AI が表示されたら直接選択できます。「このPCで接続」からはローカル MCP またはスキル・CLI を選べます。「あとで設定する」で共有画面に進み、後から「AIを接続」を開くこともできます。
 
@@ -19,7 +19,7 @@
 
 This guide applies to builds with **Connect AI**. Check release notes for cloud availability. Older builds with **Register the skill** use local access.
 
-Choose **Continue as guest** (15 minutes of cloud sharing per day) or **Sign in with Google** (60 minutes per day). The production MCP URL is `https://api.alwaysduo.workers.dev/play/mcp`. DEV registrations are separate. You can sign in later from **Guest** in the upper right. Review the email before moving guest connections, linked PCs and usage. This move cannot be undone. Signing in to an existing account keeps this PC’s guest data separate.
+Choose **Continue as guest** (30 minutes of cloud sharing per day) or **Sign in with Google** (60 minutes per day). The production MCP URL is `https://api.alwaysduo.workers.dev/play/mcp`. DEV registrations are separate. You can sign in later from **Guest** in the upper right. Review the email before moving guest connections, linked PCs and usage. This move cannot be undone. Signing in to an existing account keeps this PC’s guest data separate.
 
 After choosing guest access or signing in for the first time, pick a connection method or an existing AI. **Connect on this PC** offers local MCP and skill / CLI options. You can also choose **Set up later**.
 

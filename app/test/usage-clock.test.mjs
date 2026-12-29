@@ -69,10 +69,10 @@ test("a daily limit before the first request clears on the server reset boundary
   clock.stop(true);
   assert.equal(last(),0);
   await flush();
-  remainingMs=900000;
+  remainingMs=1800000;
   tick(10000);
   await flush();
-  assert.equal(last(),900000);
+  assert.equal(last(),1800000);
 });
 
 test("failed reads hide the counter and retry without inventing a balance",async t=>{

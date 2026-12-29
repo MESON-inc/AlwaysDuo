@@ -138,7 +138,7 @@ test("DEV preview inspects only new accounts and never sends the UI-only create 
   t.after(()=>rm(folder,{recursive:true,force:true}));
   const storage={isAsyncEncryptionAvailable:async()=>true,encryptStringAsync:async s=>Buffer.from(s),decryptStringAsync:async b=>({result:b.toString()})};
   const email="test@example.org",code="AABB11223344",live={until:Date.now()+60000},expired={until:1};
-  let mode="link",registrations=[],members=[],used=0,checks=0,completed;
+  let mode="link",registrations=[],members=[],limitMs=1800000,used=0,checks=0,completed;
   const transport={
     enroll:async()=>{},
     managePairing:async({action})=>{assert.equal(action,"inspect");checks++;return {registrations}},
@@ -150,13 +150,15 @@ test("DEV preview inspects only new accounts and never sends the UI-only create 
     if(url===dev+"/usage"){
       checks++;
       if(used===null)return new Response(null,{status:503});
-      return Response.json({limitMs:900000,remainingMs:900000-used,resetAt:Date.now()+60000});
+      assert.equal(opts.headers["x-ad-usage-version"],"2");
+      return Response.json({limitMs,remainingMs:limitMs-used,resetAt:Date.now()+60000});
     }
     assert.equal(url,dev+"/account/complete");
     completed=JSON.parse(opts.body).mode;
     return Response.json({secret:randomBytes(32).toString("base64url"),email,expires:Date.now()+60000});
   });
   const {manage}=connections({folder,origin:dev,transport,storage,openGoogle:()=>{},focused:()=>true});
+  assert.deepEqual(await manage("usage"),{limitMs,remainingMs:limitMs});
   await manage("googleStart");
   const check=async expected=>assert.deepEqual(await manage("googlePreview",{code}),{email,mode:expected});
   await check("create");
@@ -168,6 +170,11 @@ test("DEV preview inspects only new accounts and never sends the UI-only create 
   members=[expired];
   used=1;
   await check("link");
+  limitMs=900000; // Rolling deployment or server rollback.
+  await check("link");
+  used=0;
+  await check("create");
+  limitMs=1800000;
   used=null;
   mode="resume";
   checks=0;

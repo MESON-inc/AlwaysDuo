@@ -6,6 +6,11 @@ import {googleLogin} from "./google-login.js";
 import {profiles} from "./profiles.js";
 import * as relay from "./mcp/publisher.mjs";
 
+// Before enrollment the app has no device key. Do not create a device just
+// to display the initial balance. Once enrolled, use the server's snapshot.
+const guestLimitMs=30*60000;
+const guestLimit=value=>value===guestLimitMs || value===15*60000;
+
 export function relayOrigin(value){
   if(!value)return "";
   const url=new URL(value);
@@ -45,7 +50,7 @@ export function connections({folder,storage,clipboard,focused,origin,environment
   }
   async function readUsage(key,session){
     const response=await fetch(origin+"/usage",{method:"POST",redirect:"error",
-      headers:{authorization:"Bearer "+key},signal:AbortSignal.timeout(6000)});
+      headers:{authorization:"Bearer "+key,"x-ad-usage-version":"2"},signal:AbortSignal.timeout(6000)});
     // The cloud router uses an empty denial with these headers. A proxy's
     // block page, timeout, rate limit or service failure is not a logout.
     if(session && [401,403].includes(response.status) &&
@@ -54,7 +59,7 @@ export function connections({folder,storage,clipboard,focused,origin,environment
        await response.text()==="" && await google.rejectSession(key))return {expired:true};
     if(!response.ok)return null;
     const {limitMs,remainingMs,resetAt}=await response.json();
-    if(![900000,3600000].includes(limitMs) || !Number.isSafeInteger(remainingMs) ||
+    if((!guestLimit(limitMs) && limitMs!==3600000) || !Number.isSafeInteger(remainingMs) ||
        remainingMs<0 || remainingMs>limitMs || !Number.isSafeInteger(resetAt))return null;
     return {limitMs,remainingMs,resetAt};
   }
@@ -65,7 +70,7 @@ export function connections({folder,storage,clipboard,focused,origin,environment
       readUsage(key)
     ]);
     if(valid(registrations).length)return true;
-    if(usage?.limitMs!==900000)throw Error("Guest usage unavailable");
+    if(!guestLimit(usage?.limitMs))throw Error("Guest usage unavailable");
     if(usage.remainingMs<usage.limitMs)return true;
     const {members}=await transport.pcRequest({origin,key,action:"list"});
     return valid(members).length>0;
@@ -83,7 +88,7 @@ export function connections({folder,storage,clipboard,focused,origin,environment
       const session=await google.session();
       if(session?.expired)return {expired:true};
       const key=session?.secret??await guest();
-      if(!key)return {limitMs:900000,remainingMs:900000};
+      if(!key)return {limitMs:guestLimitMs,remainingMs:guestLimitMs};
       return readUsage(key,session);
     }
     if(action==="cancel"){google?.cancel();if(registering || busy)stop();return true}
