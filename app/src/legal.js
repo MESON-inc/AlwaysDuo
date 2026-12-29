@@ -3,7 +3,7 @@ import {join} from "node:path";
 
 // Bump when the documents require renewed agreement. Never infer consent from
 // an existing login, connection, language preference or skipped setup.
-export const revision = "2026-12-29";
+export const revision = "2026-12-29.2";
 const types=["terms","privacy"], languages=["ja","en"];
 const filename=(doc,lang)=>"alwaysduo-"+doc+"."+lang+".html";
 export const documents=types.flatMap(doc=>languages.map(lang=>filename(doc,lang)));

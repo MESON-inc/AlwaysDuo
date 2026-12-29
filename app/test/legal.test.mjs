@@ -17,7 +17,7 @@ test("consent is versioned, isolated and fails closed on invalid or unwritable s
   assert.equal(load().accepted(),true);
   assert.equal(load("dev").accepted(),false);
   const file=join(dir,"consent-prod.json");
-  for(const input of ["broken",JSON.stringify({revision:"old",acceptedAt:123}),JSON.stringify({revision})]){
+  for(const input of ["broken",JSON.stringify({revision:"2026-12-29",acceptedAt:123}),JSON.stringify({revision})]){
     writeFileSync(file,input);
     assert.equal(load().accepted(),false);
   }
