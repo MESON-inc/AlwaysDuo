@@ -1,0 +1,32 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {mkdtempSync,rmSync,readFileSync,readdirSync} from "node:fs";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {profiles} from "../src/profiles.js";
+test("profile key stays out of the directory, survives restart and rename, deletion invalidates config",async t=>{
+  const dir=mkdtempSync(join(tmpdir(),"ad-book-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const storage={async isAsyncEncryptionAvailable(){return true},async encryptStringAsync(s){return Buffer.from(s).reverse()},
+    async decryptStringAsync(b){return {result:Buffer.from(b).reverse().toString()}}};
+  const load=()=>profiles(dir,"https://example.test",storage,"/sample dir/server.mjs");
+  const a=await load().change("create",null,"こむぎ");
+  const b=await load().change("create",null,"きなこ");
+  const secret=await load().secret(a.changed);
+  assert.notEqual(secret,await load().secret(b.changed));
+  assert.ok(!JSON.stringify(b).includes("box"));
+  assert.ok(!readFileSync(join(dir,readdirSync(dir)[0]),"utf8").includes(secret));
+  await load().change("rename",a.changed,"Claude");
+  await load().change("last",a.changed);
+  const entry=Object.values(JSON.parse(await load().config(a.changed)).mcpServers)[0];
+  assert.equal(entry.env.ALWAYSDUO_PROFILE_KEY,secret);
+  assert.deepEqual(entry.args,["/sample dir/server.mjs","--profile"]);
+  assert.equal((await load().change("list")).last,a.changed);
+  await assert.rejects(load().change("rename",a.changed,"\u202ereversed"));
+  await load().change("remove",a.changed);
+  await assert.rejects(load().secret(a.changed));
+  assert.equal((await load().change("list")).last,"");
+  storage.isAsyncEncryptionAvailable=async()=>false;
+  await assert.rejects(load().change("create",null,"test"));
+  await assert.rejects(load().config(b.changed));
+});

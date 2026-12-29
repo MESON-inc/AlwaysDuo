@@ -10,23 +10,23 @@ export async function setup(ui,bridge,enter) {
     const action=actions.includes(state) ? state+"Action" : null;
     const ready=state==="ready";
     ui.version.textContent=info.version?"v"+info.version:"";
-    put(ui.linkLabel,ready?"registered":"configure");
-    ui.manage.classList.toggle("linked",ready);
+    put(ui.linkLabel,"connectAI");
+    ui.openSkill.classList.toggle("linked",ready);
     put(ui.connectionStatus,state);
-    put(ui.setupHint,state+"Hint");
+    put(ui.setupHint,"setupChoice");
     put(ui.connectionHint,state+"Hint");
     put(ui.change,action ?? "recheck");
-    put(ui.installText,action ?? "recheck");
+    put(ui.installText,"connectAI");
     ui.change.classList.toggle("danger",ready);
     ui.change.hidden=!action;
     ui.install.disabled=false;
-    ui.setupHint.classList.toggle("error",ui.change.hidden);
+    ui.connectionHint.classList.toggle("error",ui.change.hidden);
     confirmRemoval=false;
   }
   async function request(action="check"){
     if(busy)return;
     busy=true;
-    const buttons=[ui.change,ui.install,ui.recheck,ui.skip,ui.manage];
+    const buttons=[ui.change,ui.install,ui.recheck,ui.skip,ui.manage,ui.startGuest,ui.welcomeLogin].filter(Boolean);
     for(const button of buttons)button.disabled=true;
     let info;
     try{info=await bridge.skill(action,state)}
@@ -36,16 +36,12 @@ export async function setup(ui,bridge,enter) {
     render(info);
     return info;
   }
-  async function proceed(success){
+  async function proceed(){
     document.body.classList.remove("setup");
-    await enter(success);
+    await enter(false);
   }
-  ui.install.onclick=async()=>{
-    await request(ui.change.hidden?"check":"install");
-    if(state==="ready")await proceed(true);
-  };
-  ui.skip.onclick=async()=>{await request("skip");await proceed(false)};
-  ui.manage.onclick=async()=>{
+  ui.skip.onclick=async()=>{await request("skip");await proceed()};
+  ui.openSkill.onclick=async()=>{
     await request();
     ui.connection.showModal();
   };
@@ -61,5 +57,5 @@ export async function setup(ui,bridge,enter) {
     await request(confirmRemoval?"remove":"install");
   };
   const info=await request();
-  if(state==="ready" || info.deferred)await proceed(false);
+  if(state==="ready" || info.deferred)await proceed();
 }

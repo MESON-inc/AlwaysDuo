@@ -35,16 +35,21 @@ function exchange(port,key,command){
   })
 }
 
-export async function localPeer(dir){
+export async function localPeer(dir,sessionKey){
   const endpoint=join(dir,'ipc-v1')
   const stat=await lstat(endpoint).catch(e=>{if(e.code!=='ENOENT')throw e})
   if(!stat)return null
   await privateDirectory(dir)
   const secret=join(dir,'access.key')
-  const credential=await lstat(secret)
-  if(!stat.isFile() || stat.size>5 || !credential.isFile() || credential.size!==64)
-    throw Error('Invalid IPC endpoint')
-  const port=Number(await readFile(endpoint,'ascii')),key=await readFile(secret,'ascii')
+  if(!stat.isFile() || stat.size>5)throw Error('Invalid IPC endpoint')
+  const port=Number(await readFile(endpoint,'ascii'))
+  let key=sessionKey
+  const credential=await lstat(secret).catch(e=>{if(e.code!=='ENOENT')throw e})
+  if(key===undefined){
+    if(!credential)return null // Dedicated MCP session
+    if(!credential.isFile() || credential.size!==64)throw Error('Invalid credential')
+    key=await readFile(secret,'ascii')
+  }else if(credential)return null // Never attach a named client to the general CLI
   if(!Number.isInteger(port)||port<1024||port>65535||!/^[a-f0-9]{64}$/.test(key))
     throw Error('Invalid IPC endpoint')
   async function ask(command){

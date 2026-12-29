@@ -5,10 +5,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>AlwaysDuo</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="connections.css">
   <script type="module" src="renderer.js"></script>
 </head>
 <body class="setup" data-phase="pick">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="cloud" viewBox="0 0 24 24"><path d="M6 18a4.5 4.5 0 0 1-.6-9A7 7 0 0 1 19 10a4 4 0 0 1-1 8Z"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
     <symbol id="link" viewBox="0 0 24 24"><path d="M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3"/></symbol>
     <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/></symbol>
     <symbol id="mute" viewBox="0 0 24 24"><path d="m3 3 18 18M9 5a3 3 0 0 1 6 0v6m-6-2v3a3 3 0 0 0 4.5 2.6M5 10v2a7 7 0 0 0 12 5m2-4v-3m-7 9v3"/></symbol>
@@ -19,16 +22,21 @@
     <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></symbol>
     <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 18h10m5 0h3"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="18" r="2.5"/></symbol>
     <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 5-6 4 5"/></symbol>
+    <symbol id="infoIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
   <header>
     <div class="brand">
       <img src="icon.png" alt="">
       <strong>AlwaysDuo</strong>
+      <span class="environment" id="buildLabel"></span>
     </div>
-    <button id="manage" class="secondary"><svg><use href="#link"/></svg><span id="linkLabel" data-i18n="connection"></span></button>
-    <span class="onboard kicker" data-i18n="firstSetup"></span>
     <button id="language" class="textButton" lang="en"></button>
+    <span id="timeLeft" class="workspace" hidden role="timer" data-i18n-label="sharingTimeLeft">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span id="timeLeftText"></span>
+    </span>
+    <button id="accountButton" hidden aria-haspopup="dialog"><svg><use href="#person"/></svg><span id="accountLabel"></span><svg class="caret" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
   </header>
   <main>
     <section class="stage">
@@ -41,20 +49,59 @@
         <canvas id="empty" width="336" height="228" aria-hidden="true"></canvas>
       </div>
       <div class="workspace stageFoot">
-        <p id="notice" role="status"></p>
+        <div class="stageNotice">
+          <svg aria-hidden="true"><use href="#infoIcon"/></svg>
+          <p id="notice" role="status"></p>
+        </div>
         <div id="stats" hidden><span id="last"></span><span id="measured"></span></div>
       </div>
     </section>
-    <section class="onboard welcome">
+    <section class="onboard welcome" id="welcomePage">
       <div class="badge"><svg><use href="#spark"/></svg></div>
       <h1 data-i18n="welcome"></h1>
-      <p data-i18n="welcomeBody"></p>
+      <p id="welcomeIntro" data-i18n="cloudIntro"></p>
+      <div id="guestOptions" hidden>
+        <button id="startGuest" disabled class="primary"><span data-i18n="startGuest"></span><svg><use href="#arrow"/></svg></button>
+        <button id="welcomeLogin" disabled><svg><use href="#person"/></svg><span data-i18n="googleStart"></span></button>
+        <p data-i18n="googleOptional"></p>
+      </div>
       <p class="setupHint" id="setupHint" role="status" data-i18n="checking"></p>
-      <button id="install" class="primary" disabled><span id="installText" data-i18n="missingAction"></span><svg><use href="#arrow"/></svg></button>
+      <button id="install" class="primary" disabled><span id="installText" data-i18n="connectAI"></span><svg><use href="#arrow"/></svg></button>
       <button id="skip" class="textButton" data-i18n="later"></button>
+    </section>
+    <section id="firstConnection" class="onboard" aria-labelledby="choiceHeading" hidden>
+      <button id="choiceBack" class="textButton"><svg><use href="#arrow"/></svg><span data-i18n="choiceBack"></span></button>
+      <h1 id="choiceHeading" tabindex="-1"></h1>
+      <div id="savedChoices" class="choiceList" hidden></div>
+      <div id="methodChoices" class="choiceList">
+        <button id="pickCloud">
+          <svg><use href="#cloud"/></svg>
+          <span><strong data-i18n="pickCloud"></strong><small data-i18n="cloudExamples"></small></span>
+        </button>
+        <button id="pickLocal">
+          <svg><use href="#monitor"/></svg>
+          <span><strong data-i18n="pickLocal"></strong><small data-i18n="localExamples"></small></span>
+        </button>
+      </div>
+      <div id="cloudChoices" hidden>
+        <p id="choiceStatus" role="status"></p>
+        <button id="choiceRetry" hidden data-i18n="recheck"></button>
+        <h2 id="providerTitle" hidden data-i18n="addAI"></h2>
+        <div id="providerChoices" class="choiceList"></div>
+      </div>
+      <div id="localChoices" class="choiceList" hidden>
+        <button id="pickMcp"><svg><use href="#link"/></svg><span><strong data-i18n="localMcp"></strong><small data-i18n="mcpExample"></small></span></button>
+        <button id="pickSkill"><svg><use href="#bolt"/></svg><span><strong data-i18n="localCLI"></strong><small data-i18n="skillExample"></small></span></button>
+      </div>
+      <button id="choiceSkip" class="textButton" data-i18n="later"></button>
     </section>
     <section class="workspace controls">
       <h1 data-i18n="shareTitle"></h1>
+      <label for="recipient" data-i18n="shareWith"></label>
+      <div class="picker recipientPicker">
+        <select id="recipient" class="workspace" data-i18n-label="recipient"></select>
+        <button id="manage" class="secondary"><svg><use href="#link"/></svg><span id="linkLabel" data-i18n="connection"></span></button>
+      </div>
       <label for="windows" data-i18n="windowLabel"></label>
       <div class="picker">
         <select id="windows"></select>
@@ -64,17 +111,11 @@
       <input id="title" data-i18n-placeholder="gameNameHint" maxlength="100" autocomplete="off" spellcheck="false">
       <div class="settingHead">
         <h2 data-i18n="watchSettings"></h2>
-        <button id="tune" class="tertiary"><svg><use href="#sliders"/></svg><span data-i18n="details"></span></button>
+        <button id="tune" class="tertiary" aria-haspopup="dialog" data-i18n-label="detailsTitle"><svg><use href="#sliders"/></svg><span id="presetLabel"></span><span aria-hidden="true">›</span></button>
       </div>
-      <div class="presets" role="group" data-i18n-label="watchSettings">
-        <button id="speed" aria-pressed="false"><svg><use href="#bolt"/></svg><span data-i18n="speed"></span></button>
-        <button id="balanced" aria-pressed="true"><svg><use href="#sliders"/></svg><span data-i18n="balanced"></span></button>
-        <button id="quality" aria-pressed="false"><svg><use href="#photo"/></svg><span data-i18n="quality"></span></button>
-      </div>
-      <div id="profile"></div>
-      <label class="context"><span data-i18n="context"></span><input id="context" role="switch" type="checkbox" checked></label>
       <div class="actions">
         <button id="cancel" class="secondary" hidden data-i18n="pickAgain"></button>
+        <button id="limitLogin" class="primary" hidden aria-haspopup="dialog" data-i18n="limitLogin"></button>
         <button id="action" class="primary" disabled></button>
       </div>
     </section>
@@ -86,14 +127,28 @@
     <span id="version"></span>
   </footer>
   <dialog id="options" aria-labelledby="optionsTitle">
-    <div class="dialogHead"><h2 id="optionsTitle" data-i18n="detailsTitle"></h2><button class="icon" id="closeOptions" data-i18n-label="close"><svg><use href="#close"/></svg></button></div>
-    <p data-i18n="detailsBody"></p>
-    <div class="fields">
-      <label><span data-i18n="longEdge"></span><small>480–1280 px</small><input id="edge" type="number" min="480" max="1280" step="1"></label>
-      <label><span data-i18n="frameRate"></span><small>2–10 fps</small><input id="fps" type="number" min="2" max="10" step="1"></label>
-      <label><span data-i18n="interval"></span><small data-i18n="intervalRange"></small><input id="interval" type="number" min="1" max="30" step="1"></label>
+    <div class="dialogHead"><h2 id="optionsTitle" tabindex="-1" data-i18n="detailsTitle"></h2><button class="icon" id="closeOptions" data-i18n-label="close"><svg><use href="#close"/></svg></button></div>
+    <div class="presets" role="group" data-i18n-label="watchSettings">
+      <button id="speed" aria-pressed="false"><svg><use href="#bolt"/></svg><span data-i18n="speed"></span></button>
+      <button id="balanced" aria-pressed="true"><svg><use href="#sliders"/></svg><span data-i18n="balanced"></span></button>
+      <button id="quality" aria-pressed="false"><svg><use href="#photo"/></svg><span data-i18n="quality"></span></button>
     </div>
-    <p data-i18n="contextBody"></p>
+    <div class="context">
+      <label for="context" data-i18n="context"></label>
+      <button class="tertiary" id="contextInfo" aria-controls="contextNote" aria-expanded="false" data-i18n-label="contextInfo">
+        <svg aria-hidden="true"><use href="#infoIcon"/></svg>
+      </button>
+      <input id="context" role="switch" type="checkbox" checked>
+    </div>
+    <p id="contextNote" hidden role="status" data-i18n="contextBody"></p>
+    <details id="advanced"><summary data-i18n="details"></summary>
+      <div id="profile"></div>
+      <div class="fields">
+        <label><span data-i18n="longEdge"></span><small>480–1280 px</small><input id="edge" type="number" min="480" max="1280" step="1"></label>
+        <label><span data-i18n="frameRate"></span><small>2–10 fps</small><input id="fps" type="number" min="2" max="10" step="1"></label>
+        <label><span data-i18n="interval"></span><small data-i18n="intervalRange"></small><input id="interval" type="number" min="1" max="30" step="1"></label>
+      </div>
+    </details>
     <button class="secondary" id="defaults" data-i18n="defaults"></button>
   </dialog>
   <dialog id="connection" aria-labelledby="connectionTitle">
@@ -102,6 +157,135 @@
     <p id="connectionHint" role="status"></p>
     <div class="path">~/.agents/skills/alwaysduo-play-together</div>
     <div class="actions"><button id="recheck" class="secondary" data-i18n="recheck"></button><button class="primary" id="change"></button></div>
+  </dialog>
+  <dialog id="account" aria-labelledby="accountTitle" aria-describedby="googleHint">
+    <div class="dialogHead">
+      <h2><span id="accountTitle" tabindex="-1"></span><span class="environment" id="accountEnv"></span></h2>
+      <button class="icon" id="closeAccount" data-i18n-label="close"><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="googleProfile" hidden><svg><use href="#person"/></svg><strong id="googleUser"></strong></div>
+    <section id="accountUsage" hidden>
+      <div class="identity">
+        <svg><use href="#person"/></svg>
+        <div><strong id="usageUser"></strong><small id="usageIdentity"></small></div>
+        <span data-i18n="freePlan"></span>
+      </div>
+      <div class="allowance" role="status">
+        <strong data-i18n="sharingTime"></strong>
+        <div id="usageStatus"></div>
+        <div id="usageValues" hidden>
+          <div class="usageLine"><strong id="usageLeft"></strong><small id="usageCap"></small></div>
+          <progress id="usageBar" aria-hidden="true"></progress>
+          <small data-i18n="resetTime"></small>
+        </div>
+      </div>
+    </section>
+    <p id="googleHint" role="status">
+      <span id="googleHintText"></span>
+      <small class="authErrorCode" id="googleHintCode" hidden></small>
+    </p>
+    <form id="googleForm" hidden>
+      <label for="googleCode" data-i18n="googleCode"></label>
+      <input id="googleCode" maxlength="24" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
+    </form>
+    <p class="error" role="alert" id="googleError" hidden>
+      <span id="googleErrorText"></span>
+      <small class="authErrorCode" id="googleErrorCode"></small>
+    </p>
+    <div class="actions">
+      <button id="googleCancel" class="secondary" data-i18n="googleCancel"></button>
+      <button id="googleStart" hidden class="primary" data-i18n="googleStart"></button>
+      <button id="googleCheck" type="submit" form="googleForm" hidden class="primary" data-i18n="googleCheck"></button>
+      <button id="googleConfirm" hidden class="primary"></button>
+      <button id="googleLogout" hidden class="secondary" data-i18n="googleLogout"></button>
+      <button id="paidSoon" disabled hidden><svg><use href="#lock"/></svg><span data-i18n="paidSoon"></span></button>
+      <button id="googleDone" hidden class="primary" data-i18n="continue"></button>
+    </div>
+    <button id="googleRetry" hidden class="textButton" data-i18n="googleRetry"></button>
+    <div id="deleteAccountSection" hidden>
+      <button id="googleDeleteAccount" class="textButton" type="button" aria-describedby="deleteAccountHint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+        <span data-i18n="googleDeleteAccount"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg>
+      </button>
+      <small id="deleteAccountHint" data-i18n="deleteAccountHint"></small>
+    </div>
+  </dialog>
+  <dialog id="hub" aria-labelledby="hubHeading hubLabel">
+    <div class="dialogHead"><h2><span id="hubHeading" tabindex="-1" data-i18n="connectAI"></span><span class="environment" id="hubLabel"></span></h2><button class="icon" id="closeHub" data-i18n-label="close"><svg><use href="#close"/></svg></button></div>
+    <section id="cloudPanel">
+      <button id="reloadAI" class="primary" data-i18n="cloudCheck"></button>
+      <section id="savedAI" hidden>
+        <h3 data-i18n="registeredAI"></h3>
+        <div id="cloudList"></div>
+      </section>
+      <details id="addAI" hidden>
+        <summary data-i18n="addAI"></summary>
+        <label class="step" for="endpoint"><span>1</span><span data-i18n="cloudSteps"></span></label>
+        <div class="pair"><input id="endpoint" readonly aria-label="MCP URL"><button id="copyUrl" data-i18n="copy"></button></div>
+        <label class="step" for="provider"><span>2</span><span data-i18n="chooseProvider"></span></label>
+        <div class="step" id="providerInstruction"><span>2</span><span data-i18n="providerInstruction"></span></div>
+        <div class="pair"><select id="provider" data-i18n-label="providerLabel"></select><button id="pair" class="primary" data-i18n="pair"></button></div>
+        <section id="pairing" hidden>
+          <strong data-i18n="aiCode"></strong>
+          <output id="pin"></output>
+          <p data-i18n="pinHint"></p>
+          <button id="cancelPair" data-i18n="cancelPair"></button>
+        </section>
+      </details>
+      <p id="cloudPrivacy" data-i18n="cloudPrivacy"></p>
+      <details id="pcPanel">
+        <summary data-i18n="pcs"></summary>
+        <section id="pcOwner" hidden>
+          <p data-i18n="inviteHint"></p>
+          <div class="pair"><button id="invite" data-i18n="invite"></button><button id="listPC" data-i18n="recheck"></button></div>
+          <output id="inviteCode"></output>
+          <div id="pendingPC" hidden>
+            <strong id="pendingName"></strong>
+            <div class="pair"><input id="proof" data-i18n-placeholder="proofPrompt" maxlength="9"><button id="approve" data-i18n="approve"></button><button id="reject" data-i18n="reject"></button></div>
+          </div>
+          <div id="pcList"></div>
+        </section>
+        <section id="pcJoin" hidden>
+          <p data-i18n="claimHint"></p>
+          <input id="pcName" data-i18n-placeholder="pcName" maxlength="32">
+          <div class="pair"><input id="pcCode" data-i18n-placeholder="inviteCode" maxlength="14"><button id="claim" data-i18n="claim"></button></div>
+        </section>
+        <section id="pcMember" hidden>
+          <strong id="memberName"></strong><output id="memberProof"></output>
+          <p data-i18n="memberHint"></p><button id="clearPC" data-i18n="clearPC"></button>
+        </section>
+      </details>
+    </section>
+    <p id="noRelay" data-i18n="noRelay" hidden></p>
+    <p id="hubMessage" role="status"></p>
+    <details id="other">
+      <summary data-i18n="other"></summary>
+      <section id="localMcpSetup">
+      <p data-i18n="localHint"></p>
+      <div class="pair"><input id="nickname" maxlength="24" data-i18n-placeholder="nickname"><button id="newLocal" data-i18n="newLocal"></button></div>
+      <div id="localList"></div>
+      </section>
+      <section id="localSkillSetup">
+      <h3 data-i18n="localCLI"></h3>
+      <div class="pair"><button id="openSkill" data-i18n="skillSettings"></button><button id="pathAction"></button></div>
+      <p id="pathHint"></p>
+      <button id="chooseCLI" data-i18n="chooseCLI"></button>
+      </section>
+    </details>
+  </dialog>
+  <dialog id="debugMenu" aria-labelledby="debugHeading" aria-describedby="debugIntro">
+    <div class="dialogHead">
+      <h2><span id="debugHeading" data-i18n="debugTitle"></span><span class="environment">DEV</span></h2>
+      <button class="icon" id="closeDebug" data-i18n-label="close"><svg><use href="#close"/></svg></button>
+    </div>
+    <p id="debugScreen" role="status" hidden></p>
+    <button id="debugWelcome"><svg><use href="#again"/></svg><span data-i18n="debugWelcome"></span></button>
+    <h3 data-i18n="debugTarget"></h3>
+    <p id="debugIntro"></p>
+    <button id="debugUsage"><svg><use href="#clock"/></svg><span data-i18n="debugUsage"></span></button>
+    <button id="debugGuest"><svg><use href="#trash"/></svg><span data-i18n="debugGuest"></span></button>
+    <p id="debugStatus" role="status" hidden></p>
   </dialog>
 </body>
 </html>

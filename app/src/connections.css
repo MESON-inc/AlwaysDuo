@@ -1,0 +1,145 @@
+#hub {width:min(504px,92vw);max-height:88vh;overflow-y:auto}
+#hub .pair {display:flex;align-items:center;gap:8px;margin:10px 0}
+#hub .pair>*:first-child {min-width:0;flex:1;overflow-wrap:anywhere}
+#hub h3 {margin:16px 0 8px;font-size:14px}
+#hub details,#advanced {border-top:1px solid var(--line);margin-top:14px;padding:13px 0 3px}
+#hub summary,#advanced summary {cursor:pointer;font-weight:650}
+#hub button:not(.icon),#hub input,#hub select {min-height:38px;font-size:13px;padding:0 10px}
+#hub output:not(:empty) {display:block;text-align:center;letter-spacing:.1em;font:600 21px monospace;background:#8881;padding:12px;border-radius:10px;margin-top:10px}
+#hub output::before {display:none}
+#hubMessage:empty {display:none}
+#hub #endpoint {font:12px monospace}
+#hub #hubMessage {position:sticky;bottom:0;background:white;padding:8px 0;margin:0}
+#hub .step {display:flex;align-items:center;gap:8px;font-size:13px;margin-top:16px}
+.step span:first-child {display:grid;place-items:center;border-radius:50%;width:22px;height:22px;flex:none;background:var(--pale);color:var(--deep)}
+#hub #reloadAI.primary {width:100%;min-height:44px}
+#hub #reloadAI:not(.primary) {min-height:28px;border:0;color:var(--muted);background:transparent;padding:0}
+#cloudPrivacy {margin:8px 0;font-size:12px}
+#hub #pair {flex:0 0 auto}
+#pairing {padding:13px 15px;background:var(--paper);border-radius:12px;margin-top:14px}
+#pairing p {line-height:1.6;margin-bottom:10px}
+#pairing #pin {background:white}
+#cloudList .pair {padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+#cloudList .registrationExpiry {
+  flex:none;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums;
+  color:#48586c;background:#f3f6f9;border:1px solid #dce3ea;border-radius:6px;
+  padding:3px 8px;margin-inline-end:6px;
+}
+#cloudList .pair button {flex:none}
+#cloudList .pair button:first-of-type {background:var(--pale);color:var(--deep);border-color:transparent}
+#guestOptions {margin-top:24px}
+#guestOptions p:last-child {margin:8px 0 0;font-size:12px;line-height:1.6;text-align:center}
+#welcomeLogin {margin-top:10px;min-height:46px}
+#timeLeft {order:1;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:18px;
+  color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#timeLeft svg {width:16px;height:16px}
+#timeLeft[data-tone=low] {color:#944200;background:#ffe6c6}
+#timeLeft[data-tone=urgent] {color:#ab2525;background:#ffe2dd}
+#accountButton {order:2;border-radius:22px;padding-inline:14px;min-height:36px;font-size:13px}
+#accountButton.signed {color:var(--green);border-color:#c4e4d1;background:#ebf7ef}
+.setup:has(#guestOptions:not([hidden])) #accountButton {display:none}
+#account {width:min(455px,92vw);max-height:90vh;overflow:auto}
+#account:lang(ja):has(#googleConfirm:not([hidden])) {width:min(540px,92vw)}
+#account[aria-busy=true] {cursor:wait}
+#accountTitle {outline:none;text-wrap:balance;letter-spacing:-.02em}
+#account p {line-height:1.75;margin:12px 0}
+.authErrorCode {display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums}
+#googleProfile {display:flex;align-items:center;gap:10px;background:var(--paper);padding:12px 14px;border-radius:12px;overflow-wrap:anywhere}
+#googleCode {display:block;margin-top:8px;min-height:55px;font:600 19px ui-monospace,monospace;letter-spacing:.065em;text-transform:uppercase;text-align:center}
+#googleCode[aria-invalid=true] {border-color:#ae3424}
+#googleRetry {width:100%;margin-top:10px}
+#account .actions {flex-wrap:wrap;justify-content:space-between}
+#account .actions button {min-height:44px;font-size:14px}
+#account .actions .secondary {border-color:transparent;background:var(--paper)}
+#account #googleLogout {color:var(--ink)}
+#deleteAccountSection {border-top:1px solid var(--line);margin-top:16px;padding-top:9px}
+#account #googleDeleteAccount {margin:0 0 0 -7px;min-height:34px;padding:0 7px;color:#a03e36;font-weight:600}
+#googleDeleteAccount:hover:enabled {background:#fff1ee}
+#googleDeleteAccount svg {width:16px;height:16px}
+#googleDeleteAccount svg:last-child {width:14px;height:14px}
+#deleteAccountHint {display:block;color:var(--muted);font-size:12px;line-height:1.5}
+
+#accountButton .caret {width:14px;height:14px}
+#manage.suggested {background:var(--accent);border-color:transparent;color:white}
+#manage.suggested:hover {background:var(--deep)}
+#hub #reloadAI:not(.primary) {position:absolute;right:79px;top:32px;padding:0 9px;background:var(--paper);color:var(--ink);border-radius:8px}
+#hub #reloadAI:not(.primary):hover {background:#ecece9}
+#hubHeading:focus,#optionsTitle:focus {outline:none}
+#hub[open]:has(#addAI[open]) #addAI {border-top:0;margin-top:0;padding-top:0}
+#hub #cloudList .pair {margin:0;padding-block:8px}
+#hub:has(#savedAI:not([hidden])) #cloudPrivacy {display:none}
+#hub .pair #provider {min-width:0}
+#hub #addAI:has(#pairing:not([hidden])) summary {pointer-events:none;list-style:none}
+@media(max-height:660px){
+  #hub,#account,#options {padding:16px 22px 20px}
+  #hub #reloadAI:not(.primary) {top:24px;right:72px}
+  #hub details {margin-top:9px;padding-top:10px}
+  #hub .step {margin-top:12px}
+}
+
+/* Connection choices and sharing notices have separate moments. */
+body:not([data-phase=preview]):not([data-phase=live]) footer {display:none}
+.setup:has(#firstConnection:not([hidden])) #accountButton {display:none}
+#firstConnection {min-width:0}
+#firstConnection h1 {font-size:clamp(22px,2.5vw,30px);margin:4px 0 18px;line-height:1.4;outline:none}
+#choiceBack {padding:0 3px;margin:0 0 3px;min-height:34px}
+#choiceBack svg {width:16px;transform:rotate(180deg)}
+#choiceSkip {display:flex;margin:12px auto 0}
+.choiceList {display:grid;gap:10px}
+.choiceList button {display:flex;justify-content:flex-start;text-align:left;min-height:54px;white-space:normal;overflow-wrap:anywhere;padding:14px 16px;gap:14px;border-radius:14px;font-size:15px}
+.choiceList button small {display:block;font-size:12px;line-height:1.55;margin-top:3px}
+.choiceList button::after {content:"";width:7px;height:7px;flex:none;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);margin-left:auto;color:var(--muted)}
+.choiceList button:hover:enabled {border-color:var(--accent);background:#fff8f3}
+.choiceList svg {width:36px;height:36px;color:var(--deep);background:var(--pale);padding:8px;border-radius:11px}
+#pickLocal svg,#pickSkill svg {color:#245475;background:#eaf2f8}
+#savedChoices {max-height:145px;overflow:auto;padding:4px;margin:-4px -4px 11px}
+#savedChoices button {color:var(--green);background:#f1faf6;border-color:#bddbce;font-size:14px;min-height:42px;padding:10px 14px}
+#providerTitle {margin-bottom:8px;color:var(--muted);font-size:13px}
+#choiceStatus {margin:10px 0 15px;color:var(--muted)}
+#choiceStatus.error {color:#a22620}
+#hub:not([data-route=cloud]) #providerInstruction,
+#hub[data-route] #reloadAI,#hub[data-route] #savedAI,#hub[data-route] #pcPanel,
+#hub[data-route] #noRelay,#hub[data-route] summary,
+#hub[data-route=cloud] #other,#hub[data-route=cloud] [for=provider],#hub[data-route=cloud] #provider,
+#hub[data-route=mcp] #cloudPanel,#hub[data-route=mcp] #localSkillSetup,
+#hub[data-route=skill] #cloudPanel,#hub[data-route=skill] #localMcpSetup,
+#hub[data-route=skill] #localSkillSetup h3 {display:none}
+#hub[data-route] #other {padding:0;margin:0;border:0}
+#hub[data-route=cloud] #pair {width:100%}
+#hub[data-route=cloud] #providerInstruction {font-weight:650}
+#hub[data-route=cloud]:has(#pairing:not([hidden])) :is([for=endpoint],#endpoint,#copyUrl,#providerInstruction,#pair) {display:none}
+#hub[data-route=cloud]:has(#pairing:not([hidden])) .pair {margin:0}
+@media(max-height:660px){
+  #firstConnection h1 {margin-bottom:12px}
+  #savedChoices {max-height:110px}
+  .choiceList button {min-height:46px;padding-block:11px}
+}
+
+/* Daily cloud allowance, only in the DEV account summary. */
+#accountUsage .identity,.usageLine {display:flex;gap:10px;align-items:center}
+#accountUsage .identity>svg {width:38px;height:38px;padding:9px;background:#edf2f7;color:#51637b;border-radius:50%}
+#accountUsage .identity div {min-width:0;flex:1;overflow-wrap:anywhere}
+#accountUsage .identity small {display:block}
+#accountUsage .identity span {background:#edf2f7;color:#47596c;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:650}
+.allowance {margin-top:17px;padding:15px 17px;background:#f7f9fc;border:1px solid #e0e6ee;border-radius:14px;font-size:13px;color:#46556b}
+.allowance small {font-size:12px}
+.usageLine {justify-content:space-between;align-items:baseline;margin-top:6px}
+#usageLeft {color:var(--ink);font-size:23px;font-variant-numeric:tabular-nums}
+#usageBar {display:block;appearance:none;width:100%;height:7px;margin:7px 0 10px}
+#usageBar::-webkit-progress-bar {background:#e0e6ee;border-radius:7px}
+#usageBar::-webkit-progress-value {background:#228064;border-radius:7px}
+#usageStatus {margin-top:8px}
+#accountUsage:not([hidden])~.actions #googleStart {width:100%}
+#account #paidSoon {background:#eff0f1;color:#646b73;border-color:#e1e3e5;font-size:13px;cursor:not-allowed}
+#paidSoon svg {width:16px;height:16px}
+
+#buildLabel[role=button] {cursor:pointer}
+#buildLabel[role=button]:hover {box-shadow:0 0 0 2px #a96a1b}
+#debugMenu {border-top:5px solid var(--env-bg);max-height:90vh;overflow:auto}
+#debugMenu h3 {font-size:14px;margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--line)}
+#debugMenu p {line-height:1.65;margin:6px 0 14px}
+#debugMenu>button {width:100%;justify-content:flex-start;padding-inline:16px;gap:10px}
+#debugMenu #debugGuest {margin-top:9px}
+#debugMenu #debugGuest:enabled {color:#a03e36;border-color:#ecd0cb}
+#debugMenu #debugGuest:hover:enabled {background:#fff1ee}
+#debugMenu #debugStatus {padding:9px 12px;margin:14px 0 0;background:#fff6dd;border-radius:8px;color:#704300}

@@ -4,6 +4,8 @@
 
 [日本語](README.ja.md) | [Website](https://meson-inc.github.io/AlwaysDuo/en/) | [Download](https://github.com/MESON-inc/AlwaysDuo/releases/latest)
 
+**Internal testing** · [AlwaysDuo DEV downloads and test instructions](https://github.com/MESON-inc/AlwaysDuo/releases/tag/v0.1.0-dev.1) for Windows x64 and Apple silicon Macs.
+
 AlwaysDuo shows the game you are playing to your AI, so you can play and talk together. You choose one window, check the preview, and say "Let's play a game together!"
 
 - Works with ordinary games in windowed or borderless mode. It adds nothing to the game.
@@ -17,11 +19,11 @@ AlwaysDuo shows the game you are playing to your AI, so you can play and talk to
 
 ## Get started
 
-1. Connect dots to your gaming PC and allow it to use the PC. See [OpenAI's introduction to dots](https://openai.com/index/introducing-dots/).
+1. Cloud-enabled builds use your AI’s MCP connector settings. For the local skill, connect dots to the gaming PC.
 2. Download AlwaysDuo from [Releases](https://github.com/MESON-inc/AlwaysDuo/releases/latest) and compare the file with the SHA-256 in the release notes.
    - **Windows**: extract the whole ZIP to a folder that can stay there, then open `AlwaysDuo.exe`. If you see "Windows protected your PC", choose "More info", then "Run anyway".
    - **Mac**: move `AlwaysDuo.app` to Applications first, then open it. If macOS blocks it, choose "Open Anyway" in System Settings under Privacy & Security. Allow Screen Recording there too.
-3. Press "Register the skill". Do not move the app afterwards.
+3. Select **Connect AI**. On cloud-enabled builds choose **Connect to cloud**, add the URL to your AI’s MCP settings, select the provider and generate a code. Enter it on the authorization page only. Choose **Other connections** for local MCP, the skill or CLI. On earlier releases use **Register the skill**.
 4. Choose your game window, press "Open preview", check it, and press "Start sharing".
 5. Say "Let's play a game together!" to your dot.
 
@@ -29,9 +31,9 @@ The warnings can appear because the Windows app has no publisher signature and t
 
 ## What is shared
 
-Only the window you choose and the game name you enter. Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots), so check the preview for notifications, chat and personal details. There is no AlwaysDuo server: the app hands pictures to the skill over `127.0.0.1` on your PC. Programs running as the same user on your PC are trusted.
+Only the window you choose and the game name you enter. Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots), so check the preview for notifications, chat and personal details. On cloud builds, requested frames, the game name and up to 15 seconds of history pass through a Cloudflare relay. The relay does not write images to the database. Pairing alone shares nothing. Stop sharing blocks new requests. The AI provider handles previously delivered images.
 
-Pictures for the AI are saved in `~/.alwaysduo/sessions/.client/images`. Those older than 15 minutes are removed at the next capture. You can delete the rest by hand.
+Local connections bypass the relay. The skill and CLI save JPEGs in `~/.alwaysduo/sessions/.client/images` and clean up files older than 15 minutes on the next capture. Dedicated MCP handles images in memory. [Connection and build settings](docs/connections.md)
 
 Exclusive fullscreen games and games that block screen capture may appear black.
 

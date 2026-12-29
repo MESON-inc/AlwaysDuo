@@ -13,7 +13,7 @@ function fixture(t) {
   copyFolder(source,folder);
   const installer=registration({home,folder,exe:null});
   const ui={};
-  for (const id of "version linkLabel connectionStatus setupHint connectionHint change installText install manage recheck skip closeConnection connection".split(" "))
+  for (const id of "version linkLabel connectionStatus setupHint connectionHint change installText install manage openSkill recheck skip closeConnection connection".split(" "))
     ui[id]={classList:{toggle(){}},showModal(){},close(){}};
   globalThis.document={body:{classList:{remove(){}}}};
   t.after(()=>{delete globalThis.document;removeFolder(home)});
@@ -36,12 +36,13 @@ test("initial setup starts with a read only check, register once, skip registrat
   const {ui,installer,log,run}=fixture(t);
   await run();
   assert.deepEqual(log,["check"]);
-  await ui.install.onclick();
+  await ui.openSkill.onclick();
+  await ui.change.onclick();
   assert.equal(installer.inspect(),"ready");
-  assert.equal(ui.linkLabel.textContent,"Skill registered");
+  assert.equal(ui.linkLabel.textContent,"Connect AI");
   await run();
-  assert.deepEqual(log,["check","install","enter","check","enter"]);
-  await ui.manage.onclick();
+  assert.deepEqual(log,["check","check","install","check","enter"]);
+  await ui.openSkill.onclick();
   await ui.change.onclick();
   assert.equal(installer.inspect(),"ready");
   await ui.change.onclick();
@@ -55,7 +56,7 @@ test("deferring does not install anything and setup stays available from the hea
   await run();
   assert.deepEqual(log,["check","skip","enter","check","enter"]);
   assert.equal(installer.inspect(),"missing");
-  await ui.manage.onclick();
+  await ui.openSkill.onclick();
   await ui.change.onclick();
   assert.equal(installer.inspect(),"ready");
 });

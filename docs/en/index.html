@@ -70,11 +70,8 @@
       <p class="lead">Do this once, on the PC you play on.</p>
       <ol class="steps">
         <li><div>
-          <h3>Connect your AI to your gaming PC</h3>
-          <p>Allow a supported AI to use this PC.</p>
-          <ul>
-            <li>dots: available on ChatGPT Plus, Pro, Business and Enterprise as of December 2026. See <a href="https://openai.com/index/introducing-dots/">OpenAI’s introduction</a> for the latest.</li>
-          </ul>
+          <h3>Choose how to connect</h3>
+          <p>Cloud-enabled builds use your AI’s MCP connector settings. To use the local skill, connect dots to your gaming PC.</p>
         </div></li>
         <li><div>
           <h3>Open AlwaysDuo</h3>
@@ -91,8 +88,8 @@
           <p>These warnings can appear because the Windows app has no publisher signature and the Mac app is not notarized by Apple. To check that a file is genuine, compare it with the SHA-256 on the <a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest">release page</a>.</p>
         </div></li>
         <li><div>
-          <h3>Press “Register the skill”</h3>
-          <p>This lets your AI read how to use AlwaysDuo. Registering does not share your screen. Keep the app in the same place afterwards.</p>
+          <h3>Choose “Connect AI”</h3>
+          <p>On cloud builds, add the MCP URL to your AI and enter the code on the authorization page. Pairing alone shares nothing. For local access, choose “Other connections”. Older releases use “Register the skill”.</p>
         </div></li>
         <li><div>
           <h3>Choose your game and press “Start sharing”</h3>
@@ -105,6 +102,7 @@
   <section class="share">
     <div class="wrap">
       <h2>Only the window you choose</h2>
+      <p class="lead">Cloud connections send requested pictures, game name and up to 15 seconds of history through Cloudflare. Local connections bypass this relay.</p>
       <div class="pair">
         <div>
           <h3>What the AI can see</h3>
@@ -121,7 +119,7 @@
             <li>Record audio</li>
             <li>Read the game’s memory or add files to it</li>
             <li>Capture other windows or the whole desktop</li>
-            <li>Send anything to an AlwaysDuo server (there is none)</li>
+            <li>Restart sharing automatically</li>
           </ul>
         </div>
       </div>
@@ -150,7 +148,7 @@
         </details>
         <details>
           <summary>How do I stop?</summary>
-          <p>Press “Stop sharing” or close AlwaysDuo. To disconnect your AI as well, open “Skill registered”, unregister, then delete the app. Pictures the AI looked at can remain in <code>.alwaysduo</code> in your user folder. You can delete that folder.</p>
+          <p>Press “Stop sharing” or close AlwaysDuo. To disconnect your AI as well, open “Connect AI” (“Skill registered” on older builds), remove the registration, then delete the app. Pictures the AI looked at can remain in <code>.alwaysduo</code> in your user folder. You can delete that folder.</p>
         </details>
       </div>
     </div>

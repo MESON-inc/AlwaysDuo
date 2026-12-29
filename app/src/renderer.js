@@ -1,4 +1,7 @@
+import { usageClock, timeLabel } from "./usage-clock.js";
+import { sharingAction } from "./environment.js";
 import { drawLandscape } from "./scenery.js";
+import { hub } from "./hub.js";
 import { setup } from "./setup.js";
 import { WindowHistory, current, fit } from "./grid.js";
 import { captureSettings, cleanTitle, presets } from "./settings.js";
@@ -6,6 +9,14 @@ import { put, startLanguage } from "./i18n.js";
 
 const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map(el => [el.id, el]));
 const bridge = window.share;
+const environment = await bridge.environment();
+const badgeKey = {dev:"envDev", prod:"envProd", local:"envLocal"}[environment];
+document.title = "AlwaysDuo " + environment.toUpperCase();
+document.body.setAttribute("data-environment",environment);
+put(ui.buildLabel, badgeKey);
+put(ui.hubLabel, badgeKey);
+put(ui.accountEnv, badgeKey);
+let recipient,account;
 let stream, session, timer, generation = 0;
 
 let settings = captureSettings();
@@ -33,6 +44,7 @@ function configure(next, save=true) {
   ui.edge.value = settings.longEdge;
   ui.fps.value = settings.fps;
   ui.interval.value = settings.recommendedIntervalMs/1000;
+  put(ui.presetLabel, settings.preset);
   put(ui.profile, "profile", {custom:settings.preset === "custom", edge:settings.longEdge,
     fps:settings.fps, seconds:settings.recommendedIntervalMs/1000});
   if (save) void bridge.configure(settings).catch(()=>notice("settingsFailed",true));
@@ -43,17 +55,49 @@ function measure(ms, receivedAt) {
   put(ui.measured, "measured", ms);
 }
 
+let noticeKey;
 function notice(key, error = false, value) {
+  noticeKey=key;
   ui.notice.classList.toggle("error", error);
   put(ui.notice, key, value);
 }
 
-function mode(phase) {
+let phase, exhausted=false;
+function updateAction() {
+  const picking=phase==="pick";
+  const login=exhausted && picking && !ui.guestOptions.hidden;
+  if(ui.limitLogin)ui.limitLogin.hidden=!login;
+  ui.action.hidden=login;
+  ui.action.disabled=phase==="loading" || (exhausted && phase!=="live") ||
+    (picking && (!ui.recipient.value || !ui.windows.value));
+}
+const clock=environment==="dev" && ui.timeLeft ? usageClock(()=>account.readUsage(),ms=>{
+  ui.timeLeft.hidden=ms==null;
+  if(ms!=null){
+    const [key,value,tone]=timeLabel(ms);
+    put(ui.timeLeftText,key,value);
+    ui.timeLeft.dataset.tone=tone;
+  }
+  if(noticeKey==="dailyLimit" && ms>0)notice("pickWindow");
+  exhausted=ms===0;
+  updateAction();
+}) : null;
+if(clock){
+  window.addEventListener("focus",()=>{
+    if(ui.account.open)void account?.refreshUsage();
+    else void clock.sync();
+  });
+  ui.limitLogin.onclick=()=>ui.accountButton.onclick();
+}
+
+function mode(next) {
+  phase=next;
   const picking = phase === "pick";
   const live = phase === "live";
   document.body.setAttribute("data-phase",phase);
   document.body.classList.toggle("live", live);
-  ui.manage.disabled = !picking;
+  ui.manage.disabled = ui.accountButton.disabled = !picking;
+  if(ui.recipient)ui.recipient.disabled=!picking;
   ui.stats.hidden = !live;
   put(ui.status, { pick: "phasePick", loading: "phaseLoading", preview: "phasePreview", live: "phaseLive" }[phase]);
   ui.preview.hidden = !stream;
@@ -61,8 +105,14 @@ function mode(phase) {
   ui.refresh.disabled = ui.windows.disabled = !picking;
   ui.title.disabled = live || phase === "loading" || !ui.windows.value;
   ui.cancel.hidden = phase !== "preview" && phase !== "loading";
-  ui.action.disabled = phase === "loading" || (picking && !ui.windows.value);
-  put(ui.action, live ? "stopSharing" : stream ? "startSharing" : "openPreview");
+  ui.manage.classList.toggle("suggested",picking && !ui.recipient.value);
+  const kind=recipient?.()?.kind;
+  const local=kind==="local" || kind==="cli";
+  if(local && noticeKey==="dailyLimit")notice("pickWindow");
+  clock?.show(!account || account.expired() || ui.accountButton.hidden || document.body.classList.contains("setup") || local
+    ? null : ui.guestOptions.hidden?"free":"guest");
+  updateAction();
+  put(ui.action, live ? "stopSharing" : stream ? sharingAction(environment,recipient?.()?.kind) : "openPreview");
 }
 
 async function refresh(installed=false) {
@@ -98,6 +148,7 @@ async function reset(message, error = false, reason = "user_stop") {
   ui.title.value = "";
   mode("pick");
   const closed = bridge.stop(reason);
+  clock?.stop(message==="dailyLimit");
   notice(message, error);
   await closed;
 }
@@ -133,7 +184,7 @@ async function preview() {
     if (gen !== generation) return;
     if (track.readyState !== "live") return lost();
     mode("preview");
-    notice("previewReady");
+    notice(recipient?.()?.kind==="cloud"?"cloudPreview":"previewReady");
   } catch {
     if (gen === generation) await reset("previewFailed", true);
   }
@@ -144,11 +195,14 @@ async function begin() {
   mode("loading");
   const history = new WindowHistory();
   try {
-    const id = await bridge.start(ui.title.value);
+    const target=recipient?.();
+    if(!target)return reset("chooseHint",true);
+    const id = await bridge.start(ui.title.value,target);
     if (gen !== generation) return;
     session = id;
     mode("live");
-    notice("live");
+    let connecting=target?.kind==="cloud";
+    notice(connecting?"connecting":"live");
     const [track] = stream.getVideoTracks();
     let failures = 0;
     async function sample() {
@@ -157,6 +211,10 @@ async function begin() {
       try {
         const request = await bridge.poll(id);
         if (session !== id) return;
+        if(request?.remote==="daily_limit")return reset("dailyLimit",true);
+        if(!request && target?.kind==="cloud")return reset("cloudEnded",true);
+        if(connecting && request?.remote==="paired"){connecting=false;notice("live")}
+        clock?.start(request?.firstRequestAt);
         measure(request?.actualIntervalMs,request?.lastReceived);
         const video = ui.preview;
         if (!request || track.readyState !== "live")
@@ -205,25 +263,57 @@ async function begin() {
 }
 
 ui.refresh.onclick = () => refresh();
+ui.recipient.onchange = () => { if(!stream && !session)mode("pick"); };
 ui.windows.onchange = () => {
   const title = ui.windows.value ? ui.windows.selectedOptions[0].textContent : "";
   ui.title.value = cleanTitle(title);
   mode("pick");
   notice(ui.title.value ? "titleReady" : "titleEmpty");
 };
-ui.action.onclick = () => session ? reset("stopped") : stream ? begin() : preview();
+ui.action.onclick = () => {
+  if(session)return reset("stopped");
+  if(!recipient?.())return stream ? reset("chooseHint",true) : ui.manage.onclick();
+  return stream ? begin() : preview();
+};
 ui.cancel.onclick = () => reset("pickAnother");
 for (const [id,preset] of Object.entries(presets)) ui[id].onclick = () => configure({...settings,...preset});
-ui.context.onchange = () => configure({...settings,contextSeconds:ui.context.checked ? 5 : 0});
+function showContextNote(show) {
+  ui.contextNote.hidden = !show;
+  ui.contextInfo.setAttribute("aria-expanded",String(show));
+}
+ui.contextInfo.onclick = () => showContextNote(ui.contextNote.hidden);
+ui.context.onchange = () => {
+  configure({...settings,contextSeconds:ui.context.checked ? 5 : 0});
+  showContextNote(ui.context.checked);
+};
 for (const field of [ui.edge,ui.fps,ui.interval]) field.onchange = () => {
   const clamp = el => el.value ? Math.max(+el.min, Math.min(+el.max, Math.round(+el.value))) : NaN;
   if (!field.value || !Number.isFinite(+field.value)) return configure(settings,false);
   configure({...settings,longEdge:clamp(ui.edge),fps:clamp(ui.fps),recommendedIntervalMs:clamp(ui.interval)*1000});
 };
-ui.tune.onclick=()=>ui.options.showModal();
+ui.tune.onclick=()=>{
+  showContextNote(false);
+  ui.options.showModal();
+  ui.optionsTitle.focus();
+};
 ui.closeOptions.onclick=()=>ui.options.close();
 ui.defaults.onclick=()=>configure(captureSettings());
 startLanguage(ui.language);
 drawLandscape(ui.empty);
 configure(await bridge.settings().catch(()=>null),false);
+const manager=await hub(ui,bridge);
+({current:recipient,account}=manager);
 await setup(ui,bridge,refresh);
+if(environment==="dev" && ui.debugMenu){
+  const {debugMenu}=await import("./debug-window.js");
+  debugMenu(ui,bridge,async action=>{
+    if(action==="debugGuest")await manager.accountChanged();
+    if(action==="debugWelcome" || action==="debugGuest"){
+      document.body.classList.add("setup");
+      ui.firstConnection.hidden=true;
+      ui.welcomePage.hidden=false;
+      mode("pick");
+      (ui.guestOptions.hidden?ui.install:ui.startGuest).focus();
+    }else await clock?.sync();
+  });
+}

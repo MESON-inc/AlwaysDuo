@@ -5,7 +5,7 @@ The CLI is short-lived: every command connects, asks, prints one JSON object and
 
 ## Files
 
-Sharing creates `~/.alwaysduo/sessions/window-SESSION/`. `ALWAYSDUO_SESSIONS` changes the parent folder. It is meant for tests: choose a folder only this user can open.
+Selecting the skill or CLI creates `~/.alwaysduo/sessions/window-SESSION/`. `ALWAYSDUO_SESSIONS` changes the parent folder. It is meant for tests: choose a folder only this user can open.
 
 | File | Content |
 | --- | --- |
@@ -17,6 +17,10 @@ Both files are removed when sharing stops, or at the next start if the app was k
 
 The CLI saves pictures in `.client/images` and removes its own files older than 15 minutes at the next capture.
 `share-diagnostics.jsonl` holds the time, a reason code and a failure count. It never holds pictures, titles or paths.
+
+## Dedicated connections
+
+Cloud sharing reads one in-memory session and exposes no IPC endpoint. Local stdio MCP publishes only `ipc-v1`. Its per-window credential is HMAC-SHA256 of the UTF-8 string `AD1 window-SESSION` with the client profile key decoded from hex, encoded as lowercase hex. The CLI skips those endpoints. Dedicated MCP skips CLI endpoints and returns inline JPEGs with no image cache. A stopped session accepts no new reads.
 
 ## Requests
 
