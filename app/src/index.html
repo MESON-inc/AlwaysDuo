@@ -57,7 +57,20 @@
         <div id="stats" hidden><span id="last"></span><span id="measured"></span></div>
       </div>
     </section>
-    <section class="onboard welcome" id="welcomePage">
+    <section class="onboard welcome" id="legalPage" hidden>
+      <div class="badge"><svg><use href="#spark"/></svg></div>
+      <h1 data-i18n="legalHeading"></h1>
+      <p data-i18n="legalIntro"></p>
+      <div class="legalLinks">
+        <button data-document="terms" data-i18n="terms"></button>
+        <button data-document="privacy" data-i18n="privacy"></button>
+        <small class="error" role="alert" data-i18n="legalFailed" hidden></small>
+      </div>
+      <label class="agreement"><input type="checkbox" autocomplete="off" id="agree"><span data-i18n="agreement"></span></label>
+      <p id="agreeError" role="alert" class="error" data-i18n="agreementFailed" hidden></p>
+      <button class="primary" id="agreeNext" data-i18n="continue" disabled></button>
+    </section>
+    <section class="onboard welcome" id="welcomePage" hidden>
       <div class="badge"><svg><use href="#spark"/></svg></div>
       <h1 data-i18n="welcome"></h1>
       <p id="welcomeIntro" data-i18n="cloudIntro"></p>
@@ -69,6 +82,11 @@
       <p class="setupHint" id="setupHint" role="status" data-i18n="checking"></p>
       <button id="install" class="primary" disabled><span id="installText" data-i18n="connectAI"></span><svg><use href="#arrow"/></svg></button>
       <button id="skip" class="textButton" data-i18n="later"></button>
+      <div class="legalLinks">
+        <button data-document="terms" data-i18n="terms"></button>
+        <button data-document="privacy" data-i18n="privacy"></button>
+        <small class="error" role="alert" data-i18n="legalFailed" hidden></small>
+      </div>
     </section>
     <section id="firstConnection" class="onboard" aria-labelledby="choiceHeading" hidden>
       <button id="choiceBack" class="textButton"><svg><use href="#arrow"/></svg><span data-i18n="choiceBack"></span></button>
@@ -151,6 +169,12 @@
       </div>
     </details>
     <button class="secondary" id="defaults" data-i18n="defaults"></button>
+    <!-- Local-only builds and linked PCs have no account menu. -->
+    <div class="legalLinks">
+      <button data-document="terms" data-i18n="terms"></button>
+      <button data-document="privacy" data-i18n="privacy"></button>
+      <small class="error" role="alert" data-i18n="legalFailed" hidden></small>
+    </div>
   </dialog>
   <dialog id="connection" aria-labelledby="connectionTitle">
     <div class="dialogHead"><h2 id="connectionTitle" data-i18n="connection"></h2><button class="icon" id="closeConnection" data-i18n-label="close"><svg><use href="#close"/></svg></button></div>
@@ -185,6 +209,16 @@
       <span id="googleHintText"></span>
       <small class="authErrorCode" id="googleHintCode" hidden></small>
     </p>
+    <div id="accountLegal">
+      <div class="legalLinks">
+        <button data-document="terms" data-i18n="terms"></button>
+        <button data-document="privacy" data-i18n="privacy"></button>
+        <small class="error" role="alert" data-i18n="legalFailed" hidden></small>
+      </div>
+      <div id="loginConsent" hidden>
+        <label class="agreement"><input type="checkbox" autocomplete="off" id="loginAgree"><span data-i18n="agreement"></span></label>
+      </div>
+    </div>
     <form id="googleForm" hidden>
       <label for="googleCode" data-i18n="googleCode"></label>
       <input id="googleCode" maxlength="24" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX">

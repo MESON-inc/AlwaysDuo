@@ -92,3 +92,6 @@ footer p + p { margin-top: 8px; }
   .steps > li::before { font-size: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.pitch p.legal {font-size:14px;line-height:1.7;margin-top:16px}
+.legal a {color:inherit;text-underline-offset:3px}

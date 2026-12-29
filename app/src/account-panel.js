@@ -8,7 +8,7 @@ export function loginCode(value){
 
 // A dedicated modal keeps the Google proof separate from AI and PC pairing.
 // Only a click on the final confirmation can adopt a guest room.
-export function accountPanel(ui,call,changed,dev=false){
+export function accountPanel(ui,call,changed,dev=false,justAgreed=false){
   let profile=null,busy=false;
   const dialog=ui.account;
   const actions=[ui.googleStart,ui.googleConfirm,ui.googleCheck,ui.googleLogout,ui.googleDone,ui.googleRetry];
@@ -85,6 +85,9 @@ export function accountPanel(ui,call,changed,dev=false){
     put(ui.googleCancel,buttons.includes(ui.googleStart)?"stayGuest":
       buttons.includes(ui.googleLogout)?"close":"googleCancel");
     ui.googleCheck.disabled=true;
+    ui.loginConsent.hidden=!buttons.includes(ui.googleStart);
+    ui.loginAgree.checked=false;
+    ui.googleStart.disabled=true;
   }
   function summary(){
     if(profile?.expired)return page("accountTitle","googleExpired",[ui.googleLogout]);
@@ -194,9 +197,20 @@ export function accountPanel(ui,call,changed,dev=false){
     focus();
     return loading;
   };
-  ui.startGuest.onclick=()=>ui.install.onclick();
-  ui.welcomeLogin.onclick=()=>{dialog.showModal();return run("googleStart")};
-  ui.googleStart.onclick=ui.googleRetry.onclick=()=>run("googleStart");
+  ui.startGuest.onclick=()=>{justAgreed=false;return ui.install.onclick()};
+  ui.welcomeLogin.onclick=()=>{
+    if(!justAgreed)return ui.accountButton.onclick();
+    justAgreed=false;
+    dialog.showModal();
+    return run("googleStart");
+  };
+  ui.loginAgree.onchange=()=>{ui.googleStart.disabled=!ui.loginAgree.checked};
+  ui.googleStart.onclick=()=>{
+    if(ui.loginConsent.hidden || !ui.loginAgree.checked)return;
+    ui.loginConsent.hidden=true;
+    return run("googleStart");
+  };
+  ui.googleRetry.onclick=()=>run("googleStart");
   ui.googleCode.oninput=()=>{
     const code=loginCode(ui.googleCode.value);
     clearFailure();

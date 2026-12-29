@@ -15,8 +15,8 @@ test("display registration IDs only for duplicate active providers",()=>{
     {...row("ChatGPT","332211"),until:1}]};
   assert.deepEqual(destinations({rows:[]},cloud).map(x=>x.label),["ChatGPT","Muse · #123456","Muse · #ABCDEF"]);
 });
-async function fixture(mode,dev=true,replies={}){
-  const names="googleDeleteAccount deleteAccountSection accountUsage usageBar usageIdentity usageUser usageStatus usageValues usageLeft usageCap paidSoon account accountButton accountTitle accountLabel googleStart googleConfirm googleCheck googleLogout googleDone googleRetry guestOptions welcomeIntro setupHint install skip googleUser googleProfile googleHintText googleHintCode googleCode googleForm googleError googleErrorText googleErrorCode googleCancel closeAccount startGuest welcomeLogin";
+async function fixture(mode,dev=true,replies={},justAgreed=true){
+  const names="loginAgree loginConsent googleDeleteAccount deleteAccountSection accountUsage usageBar usageIdentity usageUser usageStatus usageValues usageLeft usageCap paidSoon account accountButton accountTitle accountLabel googleStart googleConfirm googleCheck googleLogout googleDone googleRetry guestOptions welcomeIntro setupHint install skip googleUser googleProfile googleHintText googleHintCode googleCode googleForm googleError googleErrorText googleErrorCode googleCancel closeAccount startGuest welcomeLogin";
   const ui=Object.fromEntries(names.split(" ").map(id=>[id,{
     value:"",focus(){},select(){},classList:{toggle(){}},showModal(){this.open=true},close(){this.open=false},
     setAttribute(k,v){this[k]=v},hasAttribute(k){return k in this},removeAttribute(k){delete this[k]}
@@ -45,7 +45,7 @@ async function fixture(mode,dev=true,replies={}){
     if(action==="googleComplete")signed=true;
     if(action==="googleLogout")signed=false;
     return true;
-  },async()=>calls.push("refresh"),dev);
+  },async()=>calls.push("refresh"),dev,justAgreed);
   await panel.update();
   async function check(){
     ui.googleCode.value="abcd-ef12-3456";
@@ -99,6 +99,7 @@ test("create, guest transfer and resume each require their own explicit confirma
   ]){
     const {ui,panel,calls,check,email}=await fixture(mode);
     ui.accountButton.onclick();
+    ui.loginAgree.checked=true;ui.loginAgree.onchange();
     await ui.googleStart.onclick();
     await check();
     assert.equal(ui.googleUser.textContent,email);
@@ -126,6 +127,7 @@ test("the account summary switches from guest to free without resetting today's 
   assert.equal(ui.usageLeft.textContent,"5 min left");
   assert.equal(ui.usageCap.textContent,"15 min per day");
   assert.equal(ui.paidSoon.hidden,true);
+  ui.loginAgree.checked=true;ui.loginAgree.onchange();
   await ui.googleStart.onclick();
   assert.equal(ui.accountUsage.hidden,true);
   await check();
@@ -289,4 +291,20 @@ test("correcting malformed input hides the support code and clears its accessibl
   assert.equal(ui.googleError.hidden,true);
   assert.equal(ui.googleCode.hasAttribute("aria-describedby"),false);
   assert.equal(ui.googleCheck.disabled,false);
+});
+
+test("a returning guest must opt in before launching Google, even after cancelling",async()=>{
+  const {ui,calls}=await fixture("link",false,{},false);
+  await ui.welcomeLogin.onclick();
+  assert.equal(ui.loginConsent.hidden,false);
+  assert.equal(ui.loginAgree.checked,false);
+  assert.equal(ui.googleStart.disabled,true);
+  await ui.googleStart.onclick();
+  assert.ok(!calls.includes("googleStart"));
+  ui.loginAgree.checked=true;ui.loginAgree.onchange();
+  assert.equal(ui.googleStart.disabled,false);
+  ui.closeAccount.onclick();
+  await ui.accountButton.onclick();
+  assert.equal(ui.loginAgree.checked,false);
+  assert.equal(ui.googleStart.disabled,true);
 });

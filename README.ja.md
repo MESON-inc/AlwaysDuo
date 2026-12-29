@@ -4,6 +4,8 @@
 
 [English](README.md) | [紹介ページ](https://meson-inc.github.io/AlwaysDuo/) | [ダウンロード](https://github.com/MESON-inc/AlwaysDuo/releases/latest)
 
+初回はゲストでもログインでも、アプリで利用規約とプライバシーポリシーを確認して同意してください。両方ともオフラインで読めます。共有中はAIが毎回の確認なしで画像を取得できます。共有を止めても送信済みの画像は回収できません。
+
 **社内テスト用**　[AlwaysDuo DEV のダウンロードと確認手順](https://github.com/MESON-inc/AlwaysDuo/releases/tag/v0.1.0-dev.1)（Windows x64・Mac Apple Silicon）
 
 AlwaysDuo は、遊んでいるゲームの画面を AI に見せて、話しながら一緒に遊ぶためのアプリです。ウィンドウを 1 つ選び、プレビューを確かめて、「ゲーム一緒にやろ！」と話しかけます。

@@ -5,6 +5,7 @@
 import {devDestination,installDev} from "./build/dev-install.mjs";
 import {bundle,devSigning,verifyDevSignature} from "./build/dev-sign.mjs";
 import {bundleMcp} from "./bundle-mcp.mjs";
+import {documents} from "./src/legal.js";
 import {relayTarget} from "./src/environment.js";
 import { packager } from "@electron/packager";
 import { execFileSync } from "node:child_process";
@@ -44,6 +45,8 @@ try {
   for (const name of ["src", "test"]) await cp(join(base, name), join(dir, "app", name), { recursive: true });
   await writeFile(join(dir,"app/src/relay-config.js"),
     "export const {origin, environment} = " + JSON.stringify(target) + ";\n");
+  for (const file of documents)
+    await cp(join(base,"../docs/legal",file),join(dir,"docs/legal",file));
   await bundleMcp(join(dir,"app/src/mcp"));
   await cp(join(base, "../LICENSE"), join(dir, "LICENSE"));
   await cp(join(base, "../skill"), join(dir, "skill"), {

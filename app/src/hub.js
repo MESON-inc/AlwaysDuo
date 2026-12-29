@@ -15,7 +15,7 @@ export function destinations(book,cloud){
   return [...remote,...local];
 }
 
-export async function hub(ui,bridge){
+export async function hub(ui,bridge,justAgreed){
   let book,cloud,rows=[],timer,expiry,rev=0,pending,checking=false;
   const current=()=>rows.find(r=>r.id===ui.recipient.value && (!r.until || r.until>Date.now()));
   const call=(action,args)=>bridge.connection(action,args).catch(()=>null);
@@ -29,7 +29,7 @@ export async function hub(ui,bridge){
     ui.inviteCode.textContent="";
     if(!expired)await refresh(true,"");
   }
-  const account=ui.account && accountPanel(ui,call,accountChanged,dev);
+  const account=ui.account && accountPanel(ui,call,accountChanged,dev,justAgreed);
   const picker=ui.firstConnection && firstConnection(ui,{
     available:()=>({rows,cloud}),choose,configure,
     catalog:()=>cloud && !cloud.unavailable?Promise.resolve():refresh(true)

@@ -1,3 +1,4 @@
+import {consent} from "./consent.js";
 import { usageClock, timeLabel } from "./usage-clock.js";
 import { displayTitle, environmentBadge, sharingAction } from "./environment.js";
 import { drawLandscape } from "./scenery.js";
@@ -181,6 +182,7 @@ async function reset(message, error = false, reason = "user_stop") {
   await closed;
 }
 
+function previewMessage(){return recipient?.()?.kind==="cloud"?"cloudPreview":"previewReady"}
 async function preview() {
   const gen = ++generation;
   const option = ui.windows.selectedOptions[0];
@@ -204,7 +206,7 @@ async function preview() {
       if (gen === generation) notice("paused", true);
     });
     track.addEventListener("unmute", () => {
-      if (gen === generation) notice(session ? "resumed" : "resumedPreview");
+      if (gen === generation) notice(session ? "resumed" : previewMessage());
     });
     ui.preview.srcObject = stream;
     mode("loading");
@@ -212,7 +214,7 @@ async function preview() {
     if (gen !== generation) return;
     if (track.readyState !== "live") return lost();
     mode("preview");
-    notice(recipient?.()?.kind==="cloud"?"cloudPreview":"previewReady");
+    notice(previewMessage());
   } catch {
     if (gen === generation){
       await reset("previewFailed", true);
@@ -331,8 +333,9 @@ ui.closeOptions.onclick=()=>ui.options.close();
 ui.defaults.onclick=()=>configure(captureSettings());
 startLanguage(ui.language);
 drawLandscape(ui.empty);
+const justAgreed=await consent(ui,bridge);
 configure(await bridge.settings().catch(()=>null),false);
-const manager=await hub(ui,bridge);
+const manager=await hub(ui,bridge,justAgreed);
 ({current:recipient,account}=manager);
 await setup(ui,bridge,refresh);
 if(environment==="dev" && ui.debugMenu){
