@@ -143,3 +143,26 @@ body:not([data-phase=preview]):not([data-phase=live]) footer {display:none}
 #debugMenu #debugGuest:enabled {color:#a03e36;border-color:#ecd0cb}
 #debugMenu #debugGuest:hover:enabled {background:#fff1ee}
 #debugMenu #debugStatus {padding:9px 12px;margin:14px 0 0;background:#fff6dd;border-radius:8px;color:#704300}
+
+.legalLinks {display:flex;flex-wrap:wrap;gap:0 16px;margin-top:12px;align-items:center}
+.legalLinks button {
+  width:auto;min-height:32px;padding:0;border:0;background:transparent;
+  color:#275b76;font-size:13px;text-decoration:underline;text-underline-offset:3px;
+}
+.legalLinks small {width:100%}
+.agreement {display:flex;align-items:flex-start;gap:9px;cursor:pointer;margin:10px 0 18px;font-size:13px}
+.agreement input {width:17px;height:17px;flex:none;margin:2px 0 0;accent-color:var(--deep);cursor:pointer}
+#legalPage .legalLinks {margin:18px 0 15px;gap:9px}
+#legalPage .legalLinks button {
+  width:100%;justify-content:space-between;text-decoration:none;font-size:14px;
+  min-height:46px;padding:0 15px;background:white;border:1px solid var(--line);
+}
+#legalPage .legalLinks button::after {content:"↗";font-size:16px}
+#legalPage .legalLinks button:hover {border-color:#8ba6b9}
+#agreeError {font-size:13px;margin-bottom:12px}
+#welcomePage .legalLinks {justify-content:center}
+#accountLegal {border-top:1px solid var(--line)}
+#accountLegal .legalLinks {margin-top:6px}
+#accountLegal:has(#loginConsent[hidden]) {margin-bottom:8px}
+body:has(#accountButton:not([hidden])) #options .legalLinks,
+#account:has(#accountUsage[hidden]) #accountLegal {display:none}

@@ -8,7 +8,7 @@ import {cleanTitle} from "../src/settings.js";
 
 test("title follows explicit selection, remains editable, mute retries the same stream and ended stops", async t=>{
   const calls=[], stops=[], failures=[];
-  const list="accountButton accountEnv presetLabel savedAI addAI buildLabel hubLabel openSkill hub recipient reloadAI chooseCLI newLocal pair provider pcPanel pcOwner pcMember pcJoin memberName memberProof other invite listPC claim approve reject clearPC closeHub copyUrl cancelPair localList cloudList language version linkLabel connectionStatus setupHint connectionHint change installText install manage recheck skip closeConnection stats last tune closeOptions defaults speed balanced quality edge interval fps context contextInfo contextNote profile measured status preview empty refresh windows title cancel action notice".split(" ");
+  const list="welcomePage accountButton accountEnv presetLabel savedAI addAI buildLabel hubLabel openSkill hub recipient reloadAI chooseCLI newLocal pair provider pcPanel pcOwner pcMember pcJoin memberName memberProof other invite listPC claim approve reject clearPC closeHub copyUrl cancelPair localList cloudList language version linkLabel connectionStatus setupHint connectionHint change installText install manage recheck skip closeConnection stats last tune closeOptions defaults speed balanced quality edge interval fps context contextInfo contextNote profile measured status preview empty refresh windows title cancel action notice".split(" ");
   const ui=Object.fromEntries(list.map(id=>[id,{id,setAttribute(key,value){this[key]=value},classList:{toggle(){},remove(){}},value:""}]));
   for(const id of ["recipient","provider","localList","cloudList"])ui[id].replaceChildren=()=>{};
   ui.language.addEventListener=()=>{};
@@ -27,7 +27,7 @@ test("title follows explicit selection, remains editable, mute retries the same 
     document:{body:ui.status,documentElement:{},querySelectorAll:selector=>selector==="[id]"?Object.values(ui):[],
       createElement:()=>({getContext:()=>({drawImage(){}})})},
     window:{share:{
-      environment:async()=>"dev",
+      environment:async()=>"dev",legalStatus:async()=>({accepted:true}),
       connection:async()=>({rows:[],last:"cli",url:""}),skill:async()=>({state:"ready"}),settings:async()=>null,configure:async p=>profiles.push(p),
       list:async()=>[{id:"window:7",name:"  Orbit Catch  "}],
       select:async id=>calls.push(id),start:async (name,target)=>{assert.equal(target.id,"cli");calls.push(name);return "abc"},

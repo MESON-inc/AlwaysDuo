@@ -1,3 +1,4 @@
+import {legalAccess,revision} from "./legal.js";
 import {authFailure} from "./auth-errors.js";
 import {strings} from "./i18n.js";
 import { connections, relayOrigin } from "./connections.js";
@@ -79,15 +80,21 @@ export function openShareWindow(folder) {
     grant({ video: { id: source.id, name: source.name } });
   });
 
+  const legal=legalAccess(folder,app.getPath("userData"),environment,path=>shell.openPath(path));
   const channels = [];
   function handle(name, fn) {
     const channel = "alwaysduo:" + name;
     channels.push(channel);
     ipcMain.handle(channel, (event, ...args) => {
       if (!trusted(event.senderFrame)) throw new Error("Unexpected share request");
+      if(!legal.accepted() && !["environment","legalStatus","legalOpen","legalAccept"].includes(name))
+        throw new Error("Agreement required");
       return fn(...args);
     });
   }
+  handle("legalStatus",()=>({revision,accepted:legal.accepted()}));
+  handle("legalOpen",(doc,lang)=>legal.open(doc,lang));
+  handle("legalAccept",version=>win.isFocused() && legal.accept(version));
   let installing=false;
   const guide=screenGuide({app,BrowserWindow,nativeImage,screen,shell,systemPreferences},environment,folder,
     ()=>!win.isDestroyed() && !source && !selected && !publisher && !installing);

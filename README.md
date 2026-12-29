@@ -4,6 +4,8 @@
 
 [日本語](README.ja.md) | [Website](https://meson-inc.github.io/AlwaysDuo/en/) | [Download](https://github.com/MESON-inc/AlwaysDuo/releases/latest)
 
+Before first use, both guests and signed-in players must agree to the terms and privacy policy. Both documents are available offline in the app. While sharing, your AI can request images without asking each time. Stopping cannot recall images already sent.
+
 **Internal testing** · [AlwaysDuo DEV downloads and test instructions](https://github.com/MESON-inc/AlwaysDuo/releases/tag/v0.1.0-dev.1) for Windows x64 and Apple silicon Macs.
 
 AlwaysDuo shows the game you are playing to your AI, so you can play and talk together. You choose one window, check the preview, and say "Let's play a game together!"
