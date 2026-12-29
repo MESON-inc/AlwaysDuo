@@ -52,6 +52,7 @@
         <div class="stageNotice">
           <svg aria-hidden="true"><use href="#infoIcon"/></svg>
           <p id="notice" role="status"></p>
+          <button id="screenGuide" class="secondary" data-i18n="guideOpen" hidden></button>
         </div>
         <div id="stats" hidden><span id="last"></span><span id="measured"></span></div>
       </div>
@@ -280,6 +281,7 @@
       <button class="icon" id="closeDebug" data-i18n-label="close"><svg><use href="#close"/></svg></button>
     </div>
     <p id="debugScreen" role="status" hidden></p>
+    <button id="debugGuide" hidden><svg><use href="#monitor"/></svg><span data-i18n="guidePreview"></span></button>
     <button id="debugWelcome"><svg><use href="#again"/></svg><span data-i18n="debugWelcome"></span></button>
     <h3 data-i18n="debugTarget"></h3>
     <p id="debugIntro"></p>

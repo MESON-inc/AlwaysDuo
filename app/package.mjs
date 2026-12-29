@@ -23,7 +23,11 @@ const dev = channel === "dev";
 const target = relayTarget(channel, dev ? process.env.ALWAYSDUO_DEV_ORIGIN : process.env.ALWAYSDUO_PROD_ORIGIN);
 if (!target.origin && process.argv[3]) throw Error("Set ALWAYSDUO_" + channel.toUpperCase() + "_ORIGIN");
 if (!target.origin) console.warn("No ALWAYSDUO_PROD_ORIGIN. Building a local-only app.");
-const osxSign = devSigning(channel, platform);
+// Local testing against PROD only. Never use a development identity by default for distribution.
+const signForTesting = process.argv.includes("--development-sign");
+if (signForTesting && (!mac || dev || !target.origin)) throw Error("Expected a configured macOS PROD test build");
+const osxSign = devSigning(channel, platform, signForTesting);
+const appBundleId = dev ? bundle : "tokyo.meson.alwaysduo";
 const productName = dev ? baseName + " DEV" : baseName;
 const electronVersion = JSON.parse(await readFile(join(base, "node_modules/electron/package.json"), "utf8")).version;
 const dist = join(base, "dist");
@@ -53,7 +57,7 @@ try {
   const [built] = await packager({
     dir, out, name: productName, platform, arch: mac ? "arm64" : "x64", electronVersion,
     icon: join(base, "assets", (dev ? "dev" : "icon") + (mac ? ".icns" : ".ico")),
-    osxSign, appBundleId: dev ? bundle : "tokyo.meson.alwaysduo", appCopyright: "Copyright (c) 2026 " + author,
+    osxSign, appBundleId, appCopyright: "Copyright (c) 2026 " + author,
     overwrite: true, prune: false, asar: false,
   });
   const folder = join(out, productName.replaceAll(" ", "-") + (mac ? "-macOS-arm64" : "-Windows-x64"));
@@ -64,7 +68,7 @@ try {
       target.origin + "/play/mcp\n");
   } else await cp(join(base, mac ? "macos/README.txt" : "windows"), mac ? join(folder, "README.txt") : folder, { recursive: true });
   if (process.platform === "darwin") {
-    if (mac && dev) verifyDevSignature(join(folder, productName + ".app"));
+    if (osxSign) verifyDevSignature(join(folder, productName + ".app"),appBundleId);
     else if (mac) execFileSync("codesign", ["--force", "--deep", "--sign", "-", join(folder, productName + ".app")]);
     const zip = folder + ".zip";
     await rm(zip, { force: true });

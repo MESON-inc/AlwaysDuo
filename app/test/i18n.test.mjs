@@ -16,7 +16,7 @@ test("both languages define the same texts, and every key in use exists",()=>{
   for(const key of used)assert.ok(strings.en[key],key);
   for(const key of Object.keys(strings.en))assert.equal(typeof strings.en[key],typeof strings.ja[key],key);
   assert.deepEqual(Object.keys(strings.en).filter(key=>typeof strings.en[key]==="function").sort(),
-    ["errorCode","lastCapture","measured","profile","retrying","secondsLeft","usageDaily","usageRemaining"]);
+    ["errorCode","guideFallback","guideRestart","lastCapture","measured","profile","retrying","secondsLeft","usageDaily","usageRemaining"]);
 });
 
 test("no visible Japanese is left outside the table",()=>{

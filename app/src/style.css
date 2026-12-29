@@ -78,6 +78,8 @@ output::before {content:"";background:currentColor;width:7px;height:7px;border-r
 #contextInfo {width:25px;min-height:25px;border-radius:50%}
 .context:has(#context:not(:checked)) #contextInfo {display:none}
 .stageNotice svg {display:none}
+#screenGuide {margin-top:8px;min-height:34px;color:var(--deep);background:var(--pale)}
+#debugGuide {margin-bottom:9px}
 [data-phase=preview] .stageNotice,#contextNote {
   padding:9px 12px;border:1px solid #d5e2ef;border-radius:10px;
   background:#f3f8fd;color:#3d546c;line-height:1.6;
@@ -128,7 +130,6 @@ small {font-weight:400;color:var(--muted)}
 
 /* Keep the environment separate from the live/idle status and the video. */
 [data-environment=dev] {--env-ink:#442905;--env-bg:#ffd36a}
-[data-environment=prod] {--env-ink:#fff;--env-bg:#12634e}
 [data-environment=local] {--env-ink:#344257;--env-bg:#e1e6ed}
 .environment {
   display:inline-flex;align-items:center;flex:none;white-space:nowrap;

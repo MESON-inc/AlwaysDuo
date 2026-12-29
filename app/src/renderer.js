@@ -1,5 +1,5 @@
 import { usageClock, timeLabel } from "./usage-clock.js";
-import { sharingAction } from "./environment.js";
+import { displayTitle, environmentBadge, sharingAction } from "./environment.js";
 import { drawLandscape } from "./scenery.js";
 import { hub } from "./hub.js";
 import { setup } from "./setup.js";
@@ -10,12 +10,12 @@ import { put, startLanguage } from "./i18n.js";
 const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map(el => [el.id, el]));
 const bridge = window.share;
 const environment = await bridge.environment();
-const badgeKey = {dev:"envDev", prod:"envProd", local:"envLocal"}[environment];
-document.title = "AlwaysDuo " + environment.toUpperCase();
+document.title = displayTitle(environment);
 document.body.setAttribute("data-environment",environment);
-put(ui.buildLabel, badgeKey);
-put(ui.hubLabel, badgeKey);
-put(ui.accountEnv, badgeKey);
+const badgeKey = environmentBadge(environment);
+if (badgeKey) {
+  for (const label of [ui.buildLabel,ui.hubLabel,ui.accountEnv]) put(label,badgeKey);
+}
 let recipient,account;
 let stream, session, timer, generation = 0;
 
@@ -71,7 +71,7 @@ function updateAction() {
   ui.action.disabled=phase==="loading" || (exhausted && phase!=="live") ||
     (picking && (!ui.recipient.value || !ui.windows.value));
 }
-const clock=environment==="dev" && ui.timeLeft ? usageClock(()=>account.readUsage(),ms=>{
+const clock=(environment==="dev" || environment==="prod") && ui.timeLeft ? usageClock(()=>account.readUsage(),ms=>{
   ui.timeLeft.hidden=ms==null;
   if(ms!=null){
     const [key,value,tone]=timeLabel(ms);
@@ -100,6 +100,7 @@ function mode(next) {
   if(ui.recipient)ui.recipient.disabled=!picking;
   ui.stats.hidden = !live;
   put(ui.status, { pick: "phasePick", loading: "phaseLoading", preview: "phasePreview", live: "phaseLive" }[phase]);
+  if(guideEnabled && !picking)ui.screenGuide.hidden=true;
   ui.preview.hidden = !stream;
   ui.empty.hidden = !!stream;
   ui.refresh.disabled = ui.windows.disabled = !picking;
@@ -115,6 +116,29 @@ function mode(next) {
   put(ui.action, live ? "stopSharing" : stream ? sharingAction(environment,recipient?.()?.kind) : "openPreview");
 }
 
+const guideEnabled=["dev","prod"].includes(environment) && !!ui.screenGuide;
+async function checkScreenAccess(gen){
+  if(!guideEnabled)return;
+  const status=await bridge.connection("guideStatus").catch(()=>null);
+  if(gen!==generation || phase!=="pick")return;
+  ui.screenGuide.hidden=status!=="needed";
+  if(status==="needed")notice("guideNeeded");
+  if(status==="restricted")notice("screenRestricted",true);
+}
+if(guideEnabled){
+  ui.screenGuide.onclick=async()=>{
+    const gen=generation;
+    const opened=await bridge.connection("screenGuide",document.documentElement.lang).catch(()=>false);
+    if(!opened && gen===generation && phase==="pick")notice("guideFallback",true,environment==="dev"?"AlwaysDuo DEV":"AlwaysDuo");
+  };
+  window.addEventListener("focus",async()=>{
+    if(phase!=="pick" || ui.screenGuide.hidden || ui.refresh.disabled)return;
+    const gen=generation;
+    const status=await bridge.connection("guideStatus").catch(()=>null);
+    if(status==="granted" && gen===generation && phase==="pick")await refresh();
+  });
+}
+
 async function refresh(installed=false) {
   const gen = ++generation;
   ui.title.value = "";
@@ -123,6 +147,7 @@ async function refresh(installed=false) {
   ui.windows.replaceChildren(placeholder);
   mode("pick");
   ui.refresh.disabled = true;
+  if(guideEnabled)ui.screenGuide.hidden=true;
   notice("listing");
   try {
     const choices = await bridge.list();
@@ -130,9 +155,12 @@ async function refresh(installed=false) {
     for (const { name, id } of choices) ui.windows.add(new Option(name, id));
     notice(!choices.length ? "noWindows" : installed ? "pickAfterInstall" : "pickWindow");
   } catch {
-    notice("listFailed", true);
+    if(gen===generation)notice("listFailed", true);
   } finally {
-    if (gen === generation) ui.refresh.disabled = false;
+    if (gen === generation){
+      ui.refresh.disabled = false;
+      await checkScreenAccess(gen);
+    }
   }
 }
 
@@ -186,7 +214,10 @@ async function preview() {
     mode("preview");
     notice(recipient?.()?.kind==="cloud"?"cloudPreview":"previewReady");
   } catch {
-    if (gen === generation) await reset("previewFailed", true);
+    if (gen === generation){
+      await reset("previewFailed", true);
+      if(noticeKey==="previewFailed")await checkScreenAccess(generation);
+    }
   }
 }
 

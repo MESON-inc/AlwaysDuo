@@ -15,11 +15,11 @@ export function relayOrigin(value){
 
 // Only the main process reads the OS vault. The renderer can select IDs,
 // never specify a server, supply credentials, or obtain a device secret.
-export function connections({folder,storage,clipboard,focused,origin,openGoogle,confirmDebug,transport=relay}){
+export function connections({folder,storage,clipboard,focused,origin,environment,openGoogle,confirmDebug,transport=relay}){
   const book=profiles(folder,origin||"local",storage,join(import.meta.dirname,"mcp","server.mjs"));
   const makeGuest=()=>anonymousDevice(folder,origin,storage,transport.enroll);
   let guest=makeGuest();
-  const google=googleLogin({folder,storage,origin,open:openGoogle,hasGuestData});
+  const google=googleLogin({folder,storage,origin,environment,open:openGoogle,hasGuestData});
   const owner=async create=>(await google?.key())??guest(create);
   const member=linkedDevice(folder,origin,storage,transport.pcRequest);
   let remote,registering=false,revision=0,busy=false,providers=[];
@@ -46,7 +46,7 @@ export function connections({folder,storage,clipboard,focused,origin,openGoogle,
   async function readUsage(key,session){
     const response=await fetch(origin+"/usage",{method:"POST",redirect:"error",
       headers:{authorization:"Bearer "+key},signal:AbortSignal.timeout(6000)});
-    // The DEV router uses an empty denial with these headers. A proxy's
+    // The cloud router uses an empty denial with these headers. A proxy's
     // block page, timeout, rate limit or service failure is not a logout.
     if(session && [401,403].includes(response.status) &&
        response.headers.get("x-frame-options")==="DENY" &&

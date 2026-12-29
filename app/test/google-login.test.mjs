@@ -7,7 +7,7 @@ import {createHash,randomBytes} from "node:crypto";
 import {googleLogin} from "../src/google-login.js";
 
 const dev="https://alwaysduo-server-dev.alwaysduo-server.workers.dev";
-test("only DEV opens the fixed browser URL and only a confirmed profile reaches the vault",async t=>{
+test("DEV opens the fixed browser URL and only a confirmed profile reaches the vault",async t=>{
   const folder=await mkdtemp(join(tmpdir(),"ad-google-"));
   t.after(()=>rm(folder,{recursive:true,force:true}));
   const vault=new Map(),secret=randomBytes(32).toString("base64url"),address="guest@example.org";
@@ -183,4 +183,34 @@ test("DEV preview inspects only new accounts and never sends the UI-only create 
   assert.equal(completed,undefined);
   assert.equal(await manage("googleComplete"),true);
   assert.equal(completed,"link");
+});
+
+test("production login uses the built-in PROD host and a separate session, never a DEV URL",async t=>{
+  const folder=await mkdtemp(join(tmpdir(),"ad-prod-"));
+  t.after(()=>rm(folder,{recursive:true,force:true}));
+  const origin="https://api.sample.workers.dev";
+  const secret=randomBytes(32).toString("base64url"),email="test@example.org",opened=[];
+  const storage={isAsyncEncryptionAvailable:async()=>true,
+    encryptStringAsync:async v=>Buffer.from(v),decryptStringAsync:async v=>({result:v.toString()})};
+  const opts={folder,origin,environment:"prod",storage,open:url=>opened.push(url),hasGuestData:async()=>false,
+    request:async(url,options)=>{
+      assert.equal(options.redirect,"error");
+      assert.equal(new URL(url).origin,origin);
+      if(url===origin+"/account/google")return new Response("ok");
+      if(url===origin+"/account/preview")return Response.json({mode:"link",email});
+      assert.equal(url,origin+"/account/complete");
+      return Response.json({email,secret,expires:Date.now()+60000});
+    }};
+  for(const host of [dev,origin+"/x",origin+".example.org",origin.replace("sample","alwaysduo-server")])
+    assert.equal(googleLogin({...opts,origin:host}),null);
+  assert.equal(googleLogin({...opts,environment:"dev"}),null);
+  const login=googleLogin(opts);
+  await login.start();
+  assert.ok(opened[0].startsWith(origin+"/account/google#"));
+  assert.equal((await login.preview("guest","AABB11223344")).mode,"create");
+  await login.complete("guest");
+  assert.equal(await googleLogin(opts).key(),secret);
+  assert.deepEqual(await googleLogin({...opts,origin:dev,environment:"dev"}).status(),{guest:true});
+  await assert.rejects(login.openDeletion());
+  assert.equal(opened.length,1);
 });

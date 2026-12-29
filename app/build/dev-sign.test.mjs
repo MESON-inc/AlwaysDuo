@@ -9,8 +9,10 @@ const cert=(id,team="9WD5876MRD")=>({
 });
 const list=[identity(a),identity(b)].join("\n");
 
-test("only macOS DEV requires an Apple Development identity",()=>{
+test("only macOS DEV requires an Apple Development identity by default",()=>{
   assert.equal(devSigning("prod","darwin"),undefined);
+  assert.equal(devSigning("prod","win32",true),undefined);
+  assert.equal(devSigning("unknown","darwin",true),undefined);
   assert.equal(devSigning("dev","win32"),undefined);
 });
 test("only usable identities from the configured team qualify",()=>{

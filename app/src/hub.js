@@ -288,7 +288,7 @@ export async function hub(ui,bridge){
   };
   ui.language.addEventListener("click",()=>draw());
   book=await call("info")??{rows:[],last:"",url:""};
-  if(book.url && dev)await account?.update();
+  if(book.url && (dev || document.body.dataset?.environment==="prod"))await account?.update();
   renderCloud(null);
   draw(book.last);
   if(book.url && book.last && !current())await refresh(true,book.last);

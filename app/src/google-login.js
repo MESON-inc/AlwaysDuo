@@ -1,5 +1,6 @@
 // Main process only. The renderer sees an email and a confirmation mode, never
 // a Google token, the verifier, the device key or an AlwaysDuo session secret.
+import {productionOrigin} from "./environment.js";
 import {AuthError,requestError} from "./auth-errors.js";
 import {createHash,randomBytes} from "node:crypto";
 import {readFile,writeFile,unlink} from "node:fs/promises";
@@ -8,9 +9,9 @@ import {join} from "node:path";
 const dev="https://alwaysduo-server-dev.alwaysduo-server.workers.dev";
 const valid=s=>typeof s==="string" && /^[\w-]{43}$/.test(s);
 const email=s=>typeof s==="string" && s.length<=254 && /^[^\s@]+@[^\s@]+$/.test(s);
-export function googleLogin({folder,origin,storage,open,hasGuestData,request=fetch}){
-  if(origin!==dev || !open)return null;
-  const file=join(folder,"google-dev-"+createHash("sha256").update(origin).digest("hex").slice(0,24)+".bin");
+export function googleLogin({folder,origin,environment="dev",storage,open,hasGuestData,request=fetch}){
+  if(!open || !(environment==="dev" && origin===dev || environment==="prod" && productionOrigin(origin)))return null;
+  const file=join(folder,"google-"+environment+"-"+createHash("sha256").update(origin).digest("hex").slice(0,24)+".bin");
   let pending,rejected;
   const fingerprint=secret=>createHash("sha256").update(secret).digest("hex");
   const expired=p=>p.expires<=Date.now() || (rejected!==undefined && rejected===fingerprint(p.secret));
@@ -133,7 +134,7 @@ export function googleLogin({folder,origin,storage,open,hasGuestData,request=fet
   // Never accept a URL or add account data. Verification and confirmation
   // happen exclusively in the user's browser.
   async function openDeletion(){
-    if(!await key())throw Error("Sign in first");
+    if(environment!=="dev" || !await key())throw Error("DEV sign-in required");
     await open(dev+"/account/delete");
     return {opened:true};
   }

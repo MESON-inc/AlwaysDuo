@@ -1,0 +1,20 @@
+* {box-sizing:border-box}
+body {margin:0;text-align:center;color:#fff;background:#19283e;font:13px/1.5 system-ui,sans-serif;user-select:none}
+header {height:38px;display:grid;align-items:center;-webkit-app-region:drag;font-size:12px;font-weight:600;color:#d5e0ef}
+button {-webkit-app-region:no-drag;position:absolute;right:10px;top:8px;border:0;border-radius:50%;width:22px;height:22px;background:#ffffff20;color:#fff;cursor:pointer;font:17px/20px system-ui}
+button:hover {background:#ffffff38}
+#card {display:flex;align-items:center;gap:8px;margin:2px auto 12px;padding:8px 13px 8px 10px;width:236px;border:1px solid #ffffff42;border-radius:14px;background:#34455e;box-shadow:0 4px 10px #06132a40;cursor:grab}
+#card:hover {background:#415571;border-color:#ffda78}
+#card:active {cursor:grabbing}
+#card>* {pointer-events:none}
+strong {font-size:16px;letter-spacing:-.4px}
+b {background:#ffd36a;color:#432d07;border-radius:5px;font-size:11px;padding:1px 5px}
+#card:has(#badge[hidden]) {width:196px}
+#card:has(#badge[hidden]):hover {border-color:#91ebc7}
+svg {width:14px;height:22px;margin-left:auto;fill:#c1cfe3}
+p {margin:0 10px}
+#action {font-size:14px;font-weight:650}
+#hint {margin-top:5px;font-size:12px;color:#c2d1e4;line-height:1.55;text-wrap:balance}
+.allowed #hint,.done #action {color:#91ebc7}
+.done #card {cursor:default}
+.done svg {visibility:hidden}

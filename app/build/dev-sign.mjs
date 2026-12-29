@@ -24,9 +24,9 @@ export function chooseIdentity(list,certificates,requested){
   return [...matches][0];
 }
 
-export function devSigning(channel,platform){
-  if(channel!=="dev" || platform!=="darwin")return;
-  if(process.platform!=="darwin")throw Error("Build the signed macOS DEV app on a Mac.");
+export function devSigning(channel,platform,signForTesting=false){
+  if(platform!=="darwin" || !(channel==="dev" || channel==="prod" && signForTesting))return;
+  if(process.platform!=="darwin")throw Error("Build the development-signed macOS app on a Mac.");
   const security=(...args)=>execFileSync("/usr/bin/security",args,{encoding:"utf8"});
   const list=security("find-identity","-v","-p","codesigning");
   const pem=security("find-certificate","-a","-c","Apple Development:","-p");
@@ -41,7 +41,7 @@ export function devSigning(channel,platform){
   };
 }
 
-export function verifyDevSignature(app){
-  const requirement='anchor apple generic and identifier "'+bundle+'" and certificate leaf[subject.OU] = "'+team+'"';
+export function verifyDevSignature(app,identifier=bundle){
+  const requirement='anchor apple generic and identifier "'+identifier+'" and certificate leaf[subject.OU] = "'+team+'"';
   execFileSync("/usr/bin/codesign",["--verify","--strict","--deep","-R="+requirement,app]);
 }

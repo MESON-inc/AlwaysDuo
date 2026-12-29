@@ -70,7 +70,7 @@ test("Google sessions and publisher PCs cannot invoke guest resets",async t=>{
 
 test("onboarding is local, and only confirmed resets refresh the UI",async t=>{
   const {debugMenu}=await import("../src/debug-window.js");
-  const ids="debugMenu debugScreen buildLabel debugGuest debugUsage debugWelcome closeDebug guestOptions accountButton debugIntro debugStatus language";
+  const ids="debugMenu debugScreen debugGuide screenGuide buildLabel debugGuest debugUsage debugWelcome closeDebug guestOptions accountButton debugIntro debugStatus language";
   const ui=Object.fromEntries(ids.split(" ").map(k=>[k,{addEventListener(){},setAttribute(){},
     showModal(){this.open=true},close(){this.open=false}}]));
   globalThis.document={body:{dataset:{phase:"pick"}},documentElement:{lang:"ja"},querySelector:()=>null};
@@ -78,11 +78,18 @@ test("onboarding is local, and only confirmed resets refresh the UI",async t=>{
   t.after(()=>{delete globalThis.document;delete globalThis.window});
   const actions=[],updates=[];
   let result={cancelled:true},screen="granted";
-  debugMenu(ui,{connection:async a=>{if(a==="screenAccess")return screen;actions.push(a);return result}},a=>updates.push(a));
+  debugMenu(ui,{connection:async a=>{if(a==="screenAccess" || a==="guideStatus")return screen;actions.push(a);return result}},a=>updates.push(a));
   ui.buildLabel.onclick();
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(ui.debugScreen.hidden,false);
   assert.match(ui.debugScreen.textContent,/Allowed/);
+  assert.equal(ui.debugGuide.hidden,false);
+  let opened=0;
+  ui.screenGuide.onclick=()=>opened++;
+  ui.debugGuide.onclick();
+  assert.equal(opened,1);
+  assert.equal(ui.debugMenu.open,false);
+  ui.buildLabel.onclick();
   screen=null;
   ui.debugWelcome.onclick();
   assert.deepEqual(actions,[]);
@@ -91,6 +98,7 @@ test("onboarding is local, and only confirmed resets refresh the UI",async t=>{
   ui.buildLabel.onclick();
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(ui.debugScreen.hidden,true);
+  assert.equal(ui.debugGuide.hidden,true);
   assert.ok(ui.debugUsage.disabled && ui.debugGuest.disabled);
   await ui.debugGuest.onclick();
   assert.deepEqual(actions,[]);

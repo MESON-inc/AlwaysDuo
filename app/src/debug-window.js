@@ -2,17 +2,19 @@ import {put,text} from "./i18n.js";
 
 export function debugMenu(ui,bridge,updated){
   const menu=ui.debugMenu,badge=ui.buildLabel;
-  const buttons=[ui.debugGuest,ui.debugUsage,ui.debugWelcome,ui.closeDebug];
+  const buttons=[ui.debugGuest,ui.debugUsage,ui.debugWelcome,ui.debugGuide,ui.closeDebug];
   let busy=false,screenRevision=0;
   async function screenAccess(){
     const revision=++screenRevision;
-    ui.debugScreen.hidden=true;
+    ui.debugGuide.hidden=ui.debugScreen.hidden=true;
     const state=await bridge.connection("screenAccess").catch(()=>null);
     if(revision!==screenRevision || !menu.open || !state)return;
     const messages=new Map([["granted","screenGranted"],["denied","screenDenied"],
       ["not-determined","screenPending"],["restricted","screenRestricted"]]);
     put(ui.debugScreen,messages.get(state)??"screenUnknown");
     ui.debugScreen.hidden=false;
+    const guide=await bridge.connection("guideStatus").catch(()=>null);
+    if(revision===screenRevision && menu.open)ui.debugGuide.hidden=guide!=="needed" && guide!=="granted";
   }
   function open(){
     if(document.querySelector("dialog[open]") || document.body.dataset.phase!=="pick")return;
@@ -41,6 +43,11 @@ export function debugMenu(ui,bridge,updated){
   });
   ui.closeDebug.onclick=()=>menu.close();
   menu.oncancel=event=>{if(busy)event.preventDefault()};
+  ui.debugGuide.onclick=()=>{
+    if(busy || !menu.open)return;
+    menu.close();
+    return ui.screenGuide.onclick();
+  };
   ui.debugWelcome.onclick=()=>{
     menu.close();
     return updated("debugWelcome");

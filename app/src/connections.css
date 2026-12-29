@@ -115,7 +115,7 @@ body:not([data-phase=preview]):not([data-phase=live]) footer {display:none}
   .choiceList button {min-height:46px;padding-block:11px}
 }
 
-/* Daily cloud allowance, only in the DEV account summary. */
+/* Daily cloud allowance in the account summary. */
 #accountUsage .identity,.usageLine {display:flex;gap:10px;align-items:center}
 #accountUsage .identity>svg {width:38px;height:38px;padding:9px;background:#edf2f7;color:#51637b;border-radius:50%}
 #accountUsage .identity div {min-width:0;flex:1;overflow-wrap:anywhere}
