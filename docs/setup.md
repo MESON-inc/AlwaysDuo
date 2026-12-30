@@ -2,13 +2,14 @@
 
 This page is for an AI assistant whose user asked it to set up AlwaysDuo on their gaming PC. People can follow it too. Speak the user's language.
 
-AlwaysDuo is a desktop app that shows one game window to the user's AI, so they can talk while the user plays. It comes with a skill that you will use to look at the picture. Source: https://github.com/MESON-inc/AlwaysDuo
+AlwaysDuo is a desktop app that shows one game window to the user's AI, so they can talk while the user plays. It comes with a skill that you will use to look at the picture. The skill reads it on this PC, without a cloud connection. Source: https://github.com/MESON-inc/AlwaysDuo
 
 ## Before you start
 
 - Work on the PC the user plays on, not on a cloud computer of your own. If you cannot run commands there, say so, and ask the user to connect you to that PC first.
 - Tell the user in a few lines what you will do: download the app from GitHub, check the file, put it in the folder below, and add a link to its skill in `~/.agents/skills`. Continue after they agree.
 - Leave security settings alone. Do not turn off SmartScreen, Gatekeeper or antivirus software, and do not remove quarantine marks. If a warning appears, explain it and let the user decide. The Windows app has no publisher signature and the Mac app is not notarized by Apple, so warnings are possible.
+- The app asks the user to agree to its terms and privacy policy. Never agree, sign in or enter codes for them.
 - You do not need administrator rights or Node.js.
 
 | System | File | App after setup |
@@ -75,7 +76,7 @@ ELECTRON_RUN_AS_NODE=1 /Applications/AlwaysDuo.app/Contents/MacOS/AlwaysDuo \
   /Applications/AlwaysDuo.app/Contents/Resources/app/skill/register.mjs
 ```
 
-It prints `Registered:` and the place of the link. If it says that another registration exists, do not delete or replace it. Open the app and ask the user to look at "AI connection" (「AI連携」). It offers "Switch to this version" (「このバージョンに切り替える」) when an earlier AlwaysDuo is registered.
+It prints `Registered:` and the place of the link. If it says that another registration exists, do not delete or replace it. Open the app and ask the user to look at "Connect AI" (「AIを接続」), "Connect locally on this PC" (「このPCで接続（ローカル）」), then "Skill settings" (「スキル設定」). It offers "Switch to this version" (「このバージョンに切り替える」) when an earlier AlwaysDuo is registered.
 
 ## 4. Check that it works
 
@@ -101,13 +102,17 @@ If macOS blocks it, the user can choose "Open Anyway" in System Settings under P
 
 Delete the ZIP you downloaded. Then tell the user what is left for them. Do not do these steps for them, because they decide what you get to see:
 
-1. Start the game in windowed or borderless mode.
-2. In AlwaysDuo, choose the game window and press "Open preview" (「プレビューを開く」).
-3. Check that no notifications, chat or personal details are visible. Pictures you open become part of the conversation and are sent to your online service.
-4. Press "Start sharing" (「共有を開始」).
-5. Say "Let's play a game together!" (「ゲーム一緒にやろ！」).
+1. Read the terms and the privacy policy in the app, and decide whether to agree.
+2. Start the game in windowed or borderless mode.
+3. In AlwaysDuo, choose "Skill / CLI" (「スキル・CLI」) under "Share with" (「共有先のAI」).
+4. Choose the game window and press "Open preview" (「プレビューを開く」).
+5. Check that no notifications, chat or personal details are visible. While they share, you can get pictures without asking each time. Pictures you open become part of the conversation and are sent to your online service. Stopping cannot recall them.
+6. Press "Start sharing" (「共有を開始」).
+7. Say "Let's play a game together!" (「ゲーム一緒にやろ！」).
 
 When they say it, read `~/.agents/skills/alwaysduo-play-together/SKILL.md` and follow it. If you do not notice the skill, a new conversation can help.
+
+To play with another AI that has no access to this PC, such as ChatGPT or Claude in a browser, the user can choose "Connect AI" (「AIを接続」) and follow the [connection guide](https://github.com/MESON-inc/AlwaysDuo/blob/main/docs/connections.md). They enter the code themselves. It never goes into a chat.
 
 ## Update
 
@@ -119,4 +124,4 @@ On a Mac, if windows are no longer listed after an update, the user removes Alwa
 
 ## Remove
 
-Ask the user to press "Skill registered" (「スキル登録済み」) in the app, then "Unregister" (「登録を解除」), and to close the app. Then delete the app. Pictures you looked at may remain in `~/.alwaysduo`. Ask before you delete that folder.
+Ask the user to open "Connect AI" (「AIを接続」) in the app and remove the AIs listed there. Under "Connect locally on this PC" (「このPCで接続（ローカル）」), they press "Skill settings" (「スキル設定」), then "Unregister" (「登録を解除」), and close the app. Then delete the app. Pictures you looked at may remain in `~/.alwaysduo`. Ask before you delete that folder.

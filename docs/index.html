@@ -49,7 +49,7 @@
   </div>
   <div class="wrap demo" role="img" aria-label="AlwaysDuoの使用例。左のアプリにゲームのプレビューが映り、右でAIと会話している。落ちた理由を聞くと、AIが直前の9コマを見て跳ぶのが早かったと答える。">
     <div class="appwin">
-      <div class="bar"><svg class="wordmark"><use href="#wordmark"/></svg><span>スキル登録済み</span></div>
+      <div class="bar"><svg class="wordmark"><use href="#wordmark"/></svg><span>ゲスト</span></div>
       <div class="stage">
         <div class="stagehead"><span>プレビュー</span><em>共有中</em></div>
         <canvas id="game"></canvas>
@@ -57,6 +57,7 @@
       <div class="panel">
         <div class="card">
           <b>ゲーム画面の共有</b>
+          <small>共有先のAI</small><span class="field">ChatGPT</span>
           <small>共有するウィンドウ</small><span class="field">Lantern Ravine</span>
           <small>AIに伝えるゲーム名</small><span class="field">Lantern Ravine</span>
         </div>
@@ -95,7 +96,7 @@
       <li>
         <div class="pic talkpic"><p class="me">ここの敵どう倒す？</p><p>盾を下げた瞬間がねらい目かな</p></div>
         <h3>あなたのAI</h3>
-        <p>共有された画面を見ながら会話します。現在はOpenAIのdotsに対応しています。</p>
+        <p>共有された画面を見ながら会話します。ChatGPTやClaude、Meta Museなどとつなげます。</p>
       </li>
     </ol>
   </div>
@@ -160,13 +161,14 @@
 <section class="start" id="start">
   <div class="wrap">
     <h2>セットアップはAIに頼めます</h2>
-    <p class="lead">ゲームをするPCにつないだAIへ次の文章を送ってください。</p>
+    <p class="lead">OpenAIのdotsのように、PCを操作できるAIへ次の文章を送ってください。</p>
     <div class="ask">
       <p id="prompt">このゲーム用PCにAlwaysDuoをセットアップしてください。手順は https://meson-inc.github.io/AlwaysDuo/setup.md に書いてあります。始める前に作業内容を簡単に説明して、私の返事を待ってください。終わったら私がやることも教えてください。</p>
       <button class="button" data-copy="コピーしました">コピーする</button>
     </div>
     <p class="fine">AIが読む<a href="setup.md">手順書</a>は誰でも見られます。</p>
-    <p class="fine need"><b>必要なもの</b>　Windows（x64）かMac（Apple Silicon）のPCと、OpenAIの<a href="https://openai.com/index/introducing-dots/">dots</a>が必要です。先にdotsをPCにつないで操作を許可してください。dotsを使えるプランはOpenAIの案内（英語）に載っています。</p>
+    <p class="fine need"><b>必要なもの</b>　Windows（x64）かMac（Apple Silicon）のPCと、そのPCの操作を許可したAIが必要です。<a href="https://openai.com/index/introducing-dots/">dots</a>をつなぐ方法はOpenAIの案内（英語）に載っています。PCを操作できるAIがなくても、<a href="#self">自分で導入</a>すればChatGPTやClaudeなどとつなげます。</p>
+    <p class="fine need">ゲストでもログインしても、使い始める前に<a href="legal/alwaysduo-terms.ja.html">利用規約</a>と<a href="legal/alwaysduo-privacy.ja.html">プライバシーポリシー</a>への同意が必要です。</p>
 
     <div class="split">
       <div class="theirs">
@@ -183,26 +185,30 @@
         <ul>
           <li>AIの説明を読んで、進めてよいか返事をする</li>
           <li>OSの警告が出たときに開くかどうかを決める（Macでは画面収録も許可する）</li>
-          <li>ゲームのウィンドウを選び、プレビューを確認して「共有を開始」を押す</li>
+          <li>アプリで利用規約とプライバシーポリシーを読み、同意するかを決める</li>
+          <li>共有先のAIとゲームのウィンドウを選び、プレビューを確認して「共有を開始」を押す</li>
           <li>AIに「ゲーム一緒にやろ！」と話しかける</li>
         </ul>
       </div>
     </div>
 
     <figure class="app">
-      <img src="img/app-ja.webp" width="1620" height="1074" loading="lazy" alt="AlwaysDuoの画面。左にゲームのプレビュー、右に共有するウィンドウと見守り設定がある">
+      <img src="img/app-ja.webp" width="1620" height="1074" loading="lazy" alt="AlwaysDuoの画面。左にゲームのプレビュー、右に共有先のAIと共有するウィンドウの設定がある">
       <figcaption>アプリの画面です。共有の開始と停止はあなたが操作します。</figcaption>
     </figure>
 
-    <details>
+    <details id="self">
       <summary>自分で導入する</summary>
       <ol>
         <li><a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-Windows-x64.zip">Windows版</a>か<a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-macOS-arm64.zip">Mac版</a>をダウンロードします。</li>
         <li>WindowsではZIPをすべて展開して<code>AlwaysDuo.exe</code>を開きます。フォルダはあとで動かさない場所に置いてください。Macでは<code>AlwaysDuo.app</code>を「アプリケーション」に移してから開きます。</li>
         <li>警告が出た場合、Windowsでは「詳細情報」から「実行」を選びます。Macでは「システム設定」の「プライバシーとセキュリティ」で「このまま開く」を選びます。画面収録も同じ場所で許可します。</li>
-        <li>「スキルを登録」を押します。登録したあとはアプリの場所を変えないでください。</li>
+        <li>利用規約とプライバシーポリシーに同意し、ゲストで始めるかGoogleでログインします。</li>
+        <li>「クラウドで接続」からAIを選びます。表示されたURLをAIのMCPサーバー設定に追加し、発行したコードをAIの認証画面に入力してください。コードはチャットに貼らないでください。</li>
+        <li>ゲームのウィンドウを選び、プレビューを確認して「共有を開始」を押します。</li>
       </ol>
       <p>Windows版には発行元の署名がなく、Mac版はAppleの公証を受けていません。そのため警告が出ることがあります。ファイルが本物かどうかは<a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest">配布ページ</a>のSHA-256で確認できます。</p>
+      <p>dotsのスキルやローカルMCPを使う場合は「このPCで接続」を選びます。詳しくは<a href="https://github.com/MESON-inc/AlwaysDuo/blob/main/docs/connections.md">接続ガイド</a>をご覧ください。</p>
     </details>
   </div>
 </section>
@@ -218,7 +224,7 @@
           <li>ゲームのメモリの読み取りやファイルの追加</li>
           <li>音声の取得</li>
           <li>ほかのウィンドウやデスクトップ全体の撮影</li>
-          <li>MESONへのデータ送信（専用のサーバーはありません）</li>
+          <li>あなたの操作なしで共有を始めること</li>
         </ul>
       </div>
       <div>
@@ -226,8 +232,10 @@
         <ul>
           <li>選んだウィンドウに映っている映像</li>
           <li>あなたが入力したゲーム名</li>
+          <li>直前の画面（最大15秒前まで）</li>
         </ul>
-        <p>AIが開いた画像は会話の一部になり、AIのオンラインサービスに送られます。dotsの場合の送り先はOpenAIです。共有する前に、通知や個人情報が映っていないか確認してください。</p>
+        <p>クラウド接続ではMESONがCloudflare上で運用するサーバーが画像を中継します。画像はサーバーのデータベースに保存しません。PC内で完結するローカル接続ではこの中継を使いません。</p>
+        <p>共有中はAIが毎回の確認なしに画像を取得できます。届いた画像はAIのサービスに送られ、共有を止めても取り消せません。共有する前に、通知や個人情報が映っていないか確認してください。</p>
       </div>
     </div>
   </div>
@@ -254,16 +262,20 @@
         <p>ウィンドウ表示かボーダーレス表示のゲームで使えます。排他フルスクリーンのゲームと画面の撮影を防いでいるゲームでは、画面が黒くなることがあります。</p>
       </details>
       <details>
-        <summary>dots以外のAIでも使えますか？</summary>
-        <p>動作を確認しているのはdotsだけです。同じPCでスキルの読み込みとコマンドの実行ができて画像も開けるAIなら、動く可能性はあります。</p>
+        <summary>どのAIで使えますか？</summary>
+        <p>クラウド接続ではChatGPT、Claude、Meta Museなどを選べます。選べるAIはアプリの「AIを接続」で確認できます。dotsのようにスキルを使えるAIや、ローカルMCPに対応したAIアプリとはPC内で直接つなげます。</p>
+      </details>
+      <details>
+        <summary>無料で使えますか？</summary>
+        <p>アプリは無料です。クラウド接続で共有できる時間はゲストが1日30分、Googleでログインすると1日60分です。日本時間の午前0時にリセットされます。ローカル接続にこの制限はありません。AIのサービス側の料金や利用上限は別にかかります。</p>
       </details>
       <details>
         <summary>AIが反応しません</summary>
-        <p>AlwaysDuoの表示が「共有中」になっているか確認してください。スキルを登録した直後は、新しい会話を始めると認識されることがあります。</p>
+        <p>AlwaysDuoの表示が「共有中」になっていて、「共有先のAI」が話しているAIと同じか確認してください。接続した直後は、新しい会話を始めると認識されることがあります。</p>
       </details>
       <details>
         <summary>やめるときは？</summary>
-        <p>共有をやめるには「共有を停止」を押すかAlwaysDuoを閉じます。アンインストールするときは「スキル登録済み」から登録を解除してアプリを削除してください。AIが見た画像がユーザーフォルダの<code>.alwaysduo</code>に残ることがありますが、フォルダごと削除して問題ありません。</p>
+        <p>共有をやめるには「共有を停止」を押すかAlwaysDuoを閉じます。アンインストールするときは「AIを接続」から登録を解除してアプリを削除してください。スキルを使った場合はユーザーフォルダの<code>.alwaysduo</code>に画像が残ることがありますが、フォルダごと削除して問題ありません。</p>
       </details>
     </div>
   </div>
@@ -279,6 +291,7 @@
 <footer>
   <div class="wrap">
     <p>AlwaysDuoはオープンソースです。ソースコードは<a href="https://github.com/MESON-inc/AlwaysDuo">GitHub</a>にあります。不具合の報告や提案は<a href="https://github.com/MESON-inc/AlwaysDuo/issues">Issues</a>に書いてください。自作のゲームからAIに情報を送れるUnity SDKも準備中です。</p>
+    <p><a href="legal/alwaysduo-terms.ja.html">利用規約</a>　<a href="legal/alwaysduo-privacy.ja.html">プライバシーポリシー</a></p>
     <p>© 2026 <a href="https://www.meson.tokyo/">MESON, Inc.</a>　<a href="https://github.com/MESON-inc/AlwaysDuo/blob/main/LICENSE">MIT License</a></p>
     <p>AlwaysDuoはOpenAIの製品ではありません。OpenAIとの提携関係はなく、承認も受けていません。ChatGPTとdotsはOpenAIのサービスです。</p>
   </div>

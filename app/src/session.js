@@ -1,7 +1,7 @@
 // The renderer owns the selected track and history. Requests never select a
 // window, synthesize input or supply a path. One bounded request per socket.
 import { captureSettings } from "./settings.js";
-import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:net";
 import { appendFileSync, mkdirSync, readdirSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -85,7 +85,13 @@ export class WindowSession {
     } catch { /* Logging cannot stop capture. */ }
   }
 
-  async start() {
+  async start({profileKey,cloud=false}={}) {
+    // Cloud uses only this instance in memory. It has no discoverable endpoint.
+    if(cloud){this.record("started");return}
+    if(profileKey!==undefined){
+      if(!/^[a-f0-9]{64}$/.test(profileKey))throw Error("Invalid profile");
+      this.key=createHmac("sha256",Buffer.from(profileKey,"hex")).update("AD1 window-"+this.id).digest("hex");
+    }
     const server = this.server = createServer(socket => this.serve(socket));
     server.maxConnections = 16;
     try {
@@ -96,7 +102,7 @@ export class WindowSession {
       server.on("error",()=>this.record("ipc_error"));
       if (!this.packet.active) { server.close(); return; }
       secureDirectory(this.dir);
-      writeFileSync(join(this.dir,"access.key"),this.key,{flag:"wx",mode:0o600});
+      if(!profileKey)writeFileSync(join(this.dir,"access.key"),this.key,{flag:"wx",mode:0o600});
       writeFileSync(join(this.dir,"ipc-v1"),String(server.address().port),{flag:"wx",mode:0o600});
       this.record("started");
     } catch (e) { this.close("ipc_error"); throw e; }
@@ -159,6 +165,8 @@ export class WindowSession {
     } else if (op === "attach" && /^[a-f0-9]{32}$/.test(a)) {
       this.detach();
       this.viewer = a;
+    } else if (op === "unwatch" && a === this.ticket && b === this.viewer) {
+      this.ticket = this.latest = null;
     } else if (op === "watch" && /^[a-f0-9]{32}$/.test(a)) {
       if (!this.viewer || b !== this.viewer) return Buffer.from("cancelled");
       this.latest = null;

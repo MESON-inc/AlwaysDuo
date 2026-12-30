@@ -49,7 +49,7 @@
   </div>
   <div class="wrap demo" role="img" aria-label="AlwaysDuo in use. The app on the left previews a game, and a conversation with the AI runs on the right. Asked about a fall, the AI looks at the last nine frames and says the jump was too early.">
     <div class="appwin">
-      <div class="bar"><svg class="wordmark"><use href="#wordmark"/></svg><span>Skill registered</span></div>
+      <div class="bar"><svg class="wordmark"><use href="#wordmark"/></svg><span>Guest</span></div>
       <div class="stage">
         <div class="stagehead"><span>Preview</span><em>Sharing</em></div>
         <canvas id="game"></canvas>
@@ -57,6 +57,7 @@
       <div class="panel">
         <div class="card">
           <b>Share your game</b>
+          <small>Share with</small><span class="field">ChatGPT</span>
           <small>Window to share</small><span class="field">Lantern Ravine</span>
           <small>Game name for the AI</small><span class="field">Lantern Ravine</span>
         </div>
@@ -95,7 +96,7 @@
       <li>
         <div class="pic talkpic"><p class="me">How do I beat this one?</p><p>Try hitting it when it lowers the shield</p></div>
         <h3>Your AI</h3>
-        <p>It looks at the shared screen while you talk. AlwaysDuo currently supports dots by OpenAI.</p>
+        <p>It looks at the shared screen while you talk. You can connect ChatGPT, Claude, Meta Muse and others.</p>
       </li>
     </ol>
   </div>
@@ -160,13 +161,14 @@
 <section class="start" id="start">
   <div class="wrap">
     <h2>Ask your AI to set it up</h2>
-    <p class="lead">Send this to the AI that is connected to your gaming PC.</p>
+    <p class="lead">Send this to an AI that can use your gaming PC, such as dots by OpenAI.</p>
     <div class="ask">
       <p id="prompt">Please set up AlwaysDuo on this gaming PC. The steps are at https://meson-inc.github.io/AlwaysDuo/setup.md. Before you start, tell me briefly what you will do and wait for my answer. When you are done, tell me what is left for me to do.</p>
       <button class="button" data-copy="Copied">Copy</button>
     </div>
     <p class="fine">Anyone can read <a href="../setup.md">the steps your AI follows</a>.</p>
-    <p class="fine need"><b>What you need first</b> AlwaysDuo supports <a href="https://openai.com/index/introducing-dots/">dots by OpenAI</a>. Connect it to your gaming PC and allow it to use the PC. See OpenAI’s page for the plans that include it. It runs on Windows (x64) and Mac (Apple Silicon).</p>
+    <p class="fine need"><b>What you need</b> A PC with Windows (x64) or a Mac with Apple Silicon, and an AI that you allow to use it. OpenAI explains <a href="https://openai.com/index/introducing-dots/">how to connect dots</a>. If your AI cannot use your PC, <a href="#self">set it up yourself</a> and connect ChatGPT, Claude or another AI.</p>
+    <p class="fine need">Guests and signed-in players must agree to the <a href="../legal/alwaysduo-terms.en.html">Terms and Conditions</a> and the <a href="../legal/alwaysduo-privacy.en.html">Privacy Policy</a> before use.</p>
 
     <div class="split">
       <div class="theirs">
@@ -183,26 +185,30 @@
         <ul>
           <li>Read the plan and say yes or no</li>
           <li>Decide whether to open the app if your system shows a warning. On a Mac, allow Screen Recording</li>
-          <li>Choose your game window, check the preview and press “Start sharing”</li>
+          <li>Read the terms and the privacy policy in the app and decide whether to agree</li>
+          <li>Choose your AI and your game window, check the preview and press “Start sharing”</li>
           <li>Say “Let’s play a game together!”</li>
         </ul>
       </div>
     </div>
 
     <figure class="app">
-      <img src="../img/app-en.webp" width="1620" height="1074" loading="lazy" alt="The AlwaysDuo window, with the game preview on the left and the window and watch settings on the right">
+      <img src="../img/app-en.webp" width="1620" height="1074" loading="lazy" alt="The AlwaysDuo window, with the game preview on the left and the AI and window to share on the right">
       <figcaption>The app window. You start and stop sharing yourself.</figcaption>
     </figure>
 
-    <details>
+    <details id="self">
       <summary>Set it up yourself</summary>
       <ol>
         <li>Download the app for <a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-Windows-x64.zip">Windows</a> or <a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-macOS-arm64.zip">Mac</a>.</li>
         <li>On Windows, extract the whole ZIP to a folder that can stay there and open <code>AlwaysDuo.exe</code>. On a Mac, move <code>AlwaysDuo.app</code> to Applications, then open it.</li>
         <li>If you see a warning, choose “More info”, then “Run anyway” on Windows. On a Mac, choose “Open Anyway” in System Settings under Privacy &amp; Security, and allow Screen Recording there.</li>
-        <li>Press “Register the skill”. Keep the app in the same place afterwards.</li>
+        <li>Agree to the terms and the privacy policy, then continue as a guest or sign in with Google.</li>
+        <li>Choose “Connect via cloud” and pick your AI. Add the URL to the MCP server settings of your AI, then enter the code on its authorization page. Never paste the code into chat.</li>
+        <li>Choose your game window, check the preview and press “Start sharing”.</li>
       </ol>
       <p>Warnings can appear because the Windows app has no publisher signature and the Mac app is not notarized by Apple. To check that a file is genuine, compare it with the SHA-256 on the <a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest">release page</a>.</p>
+      <p>To use the skill with dots, or a local MCP client, choose “Connect on this PC”. See the <a href="https://github.com/MESON-inc/AlwaysDuo/blob/main/docs/connections.md">connection guide</a>.</p>
     </details>
   </div>
 </section>
@@ -218,7 +224,7 @@
           <li>Read the game’s memory or add files to it</li>
           <li>Record audio</li>
           <li>Capture other windows or the whole desktop</li>
-          <li>Send data to MESON (AlwaysDuo has no server)</li>
+          <li>Start sharing without you</li>
         </ul>
       </div>
       <div>
@@ -226,8 +232,10 @@
         <ul>
           <li>The picture in the window you choose</li>
           <li>The game name you enter</li>
+          <li>The last moments, up to 15 seconds back</li>
         </ul>
-        <p>Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots). Before you share, check that no notifications, chat or personal details are visible.</p>
+        <p>With a cloud connection, a server that MESON runs on Cloudflare passes the pictures on. It does not store them in its database. Local connections on your PC do not use this server.</p>
+        <p>While you share, your AI can get pictures without asking each time. They go to its online service, and stopping cannot recall them. Before you share, check that no notifications, chat or personal details are visible.</p>
       </div>
     </div>
   </div>
@@ -243,7 +251,7 @@
       </details>
       <details>
         <summary>Will it slow my game down?</summary>
-        <p>By default it takes 5 frames a second, scaled down to at most 960 pixels on the long side. The effect depends on your PC and your game. If it feels heavy, lower the frame rate and the picture size under Details.</p>
+        <p>By default it takes 5 frames a second, scaled down to at most 960 pixels on the long side. The effect depends on your PC and your game. If it feels heavy, lower the frame rate and the picture size under “Advanced settings”.</p>
       </details>
       <details>
         <summary>How fast does it react?</summary>
@@ -254,16 +262,20 @@
         <p>It works with games in windowed or borderless mode. Games in exclusive fullscreen, or games that block screen capture, may appear black.</p>
       </details>
       <details>
-        <summary>Does it work with an AI other than dots?</summary>
-        <p>Another AI may work if it can read skills, run commands and open images on the same PC, but we have not checked any.</p>
+        <summary>Which AI can I use?</summary>
+        <p>With a cloud connection you can choose ChatGPT, Claude, Meta Muse and others. “Connect AI” in the app shows the current list. An AI that can use skills, such as dots, or an app that supports local MCP can connect directly on your PC.</p>
+      </details>
+      <details>
+        <summary>Is it free?</summary>
+        <p>The app is free. With a cloud connection you can share for 30 minutes a day as a guest, or 60 minutes when you sign in with Google. This resets at midnight Japan time. Local connections have no such limit. Your AI service may have its own prices and limits.</p>
       </details>
       <details>
         <summary>The AI does not respond</summary>
-        <p>Check that AlwaysDuo says “Sharing”. Right after the skill is registered, it can help to start a new conversation.</p>
+        <p>Check that AlwaysDuo says “Sharing” and that “Share with” shows the AI you are talking to. Right after you connect it, it can help to start a new conversation.</p>
       </details>
       <details>
         <summary>How do I stop or remove it?</summary>
-        <p>Press “Stop sharing” or close AlwaysDuo. To remove it, unregister under “Skill registered”, then delete the app. Pictures the AI looked at may remain in <code>.alwaysduo</code> in your user folder. You can delete that folder.</p>
+        <p>Press “Stop sharing” or close AlwaysDuo. To remove it, remove the registration under “Connect AI”, then delete the app. If you used the skill, pictures may remain in <code>.alwaysduo</code> in your user folder. You can delete that folder.</p>
       </details>
     </div>
   </div>
@@ -279,6 +291,7 @@
 <footer>
   <div class="wrap">
     <p>AlwaysDuo is open source. The code is on <a href="https://github.com/MESON-inc/AlwaysDuo">GitHub</a>. Report problems and ideas in <a href="https://github.com/MESON-inc/AlwaysDuo/issues">Issues</a>. We are also preparing a Unity SDK that lets your own game tell the AI what is happening in it.</p>
+    <p><a href="../legal/alwaysduo-terms.en.html">Terms and Conditions</a>　<a href="../legal/alwaysduo-privacy.en.html">Privacy Policy</a></p>
     <p>© 2026 <a href="https://www.meson.tokyo/">MESON, Inc.</a>　<a href="https://github.com/MESON-inc/AlwaysDuo/blob/main/LICENSE">MIT License</a></p>
     <p>AlwaysDuo is not an OpenAI product and is not affiliated with or endorsed by OpenAI. ChatGPT and dots are services of OpenAI.</p>
   </div>

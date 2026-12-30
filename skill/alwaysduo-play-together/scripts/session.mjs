@@ -12,7 +12,10 @@ const unavailable=imageError=>({status:'unavailable',image:null,imageError})
 // Returns null when the folder has no live endpoint.
 export async function openSession(dir) {
   const peer=await localPeer(dir)
-  if(!peer)return null
+  return peer ? sessionReader(peer) : null
+}
+
+export function sessionReader(peer) {
   let imageFailure
 
   function snapshot(p,status){

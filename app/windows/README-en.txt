@@ -9,9 +9,9 @@ Before you start
 2. Open AlwaysDuo.exe.
    If you see "Windows protected your PC", choose "More info", then "Run anyway".
    This can appear because the app has no publisher signature.
-3. Press "Register the skill". This creates a link to the skill in .agents\skills in
-   your user folder. Registering does not share your screen.
-   Do not move or delete the app folder afterwards.
+3. Choose "Connect AI". On cloud builds, choose "Connect to cloud", add the MCP URL
+   to your AI and enter the code on the authorization page only.
+   For local MCP, the skill or CLI, use "Other connections".
 
 Play together
 1. Start your game in windowed or borderless mode.
@@ -27,9 +27,9 @@ What is shared
 - Pictures the AI opens become part of your conversation and are sent to its
   online service.
 - AlwaysDuo does not record audio, control the game or read its memory.
-- There is no AlwaysDuo server. The app hands pictures to the skill inside this PC
-  (127.0.0.1).
-- Pictures for the AI are saved in %USERPROFILE%\.alwaysduo\sessions\.client\images.
+- Cloud connections use Cloudflare for requested images, up to 15 seconds of history and
+  the game name. Local connections bypass the relay. Stopping keeps the registration.
+- The skill and CLI save images in %USERPROFILE%\.alwaysduo\sessions\.client\images.
   Those older than 15 minutes are removed at the next capture. You can delete the rest.
 
 Update

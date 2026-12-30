@@ -1,0 +1,137 @@
+/* Account, connections and agreement. Colors and controls come from style.css. */
+
+/* Header: today's cloud time and the account */
+#timeLeft {order:1;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#timeLeft svg {width:15px;height:15px}
+#timeLeft[data-tone=low] {color:var(--ink);background:var(--yellow)}
+#timeLeft[data-tone=urgent] {color:var(--red);background:#fbe3e1}
+#accountButton {order:2;min-height:36px;padding:0 14px;font-size:12px;border-color:transparent}
+#accountButton.signed {color:var(--deep)}
+#accountButton:disabled {background:transparent}
+#accountButton .caret {width:14px;height:14px}
+.setup:has(#guestOptions:not([hidden])) #accountButton,
+.setup:has(#firstConnection:not([hidden])) #accountButton {display:none}
+
+/* Agreement and welcome */
+.legalLinks {display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin-top:12px}
+.legalLinks button {min-height:32px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted);font-size:12px;text-decoration:underline;text-underline-offset:4px}
+.legalLinks button:hover:enabled {color:var(--ink);background:transparent}
+.legalLinks small {width:100%}
+.agreement {display:flex;align-items:flex-start;gap:9px;cursor:pointer;text-align:left}
+.agreement input {width:18px;height:18px;flex:none;margin:1px 0 0;accent-color:var(--blue);cursor:pointer}
+#legalPage .legalLinks {gap:10px;margin:0 0 20px}
+#legalPage .legalLinks button {min-height:44px;padding:0 20px;border-radius:30px;background:white;color:var(--ink);font-size:13px;text-decoration:none}
+#legalPage .legalLinks button::after {content:"↗"}
+#legalPage .legalLinks button:hover {background:#f5f5f5}
+#legalPage .agreement {margin-bottom:18px}
+#agreeError {margin:0 0 12px;font-size:12px}
+#agreeNext,#install,#guestOptions button {min-width:280px}
+#guestOptions {display:grid;justify-items:center;gap:10px;margin-top:24px}
+#guestOptions p {font-size:12px;color:var(--muted)}
+#welcomeLogin {min-height:44px}
+.setup:has(#guestOptions:not([hidden])) .welcome .legalLinks {margin-top:6px}
+
+/* First connection */
+#firstConnection h1 {margin:2px 0 20px}
+#choiceBack {margin:0}
+#choiceBack svg {width:15px;transform:rotate(180deg)}
+#cloudChoices {width:100%}
+.choiceList {display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:min(720px,100%);margin:0 auto}
+.choiceList button {flex:0 1 230px;justify-content:flex-start;gap:14px;min-height:54px;padding:12px 20px;text-align:left;white-space:normal;overflow-wrap:anywhere;border-color:transparent;border-radius:20px;font-size:14px}
+.choiceList button:hover:enabled {background:white;box-shadow:inset 0 0 0 1.5px var(--blue)}
+.choiceList button:not(:has(svg))::after {content:"›";margin-left:auto;color:var(--muted)}
+.choiceList button:has(svg) {flex-basis:300px;padding:18px 22px}
+.choiceList strong,.choiceList small {display:block}
+.choiceList small {margin-top:2px;line-height:1.55}
+.choiceList svg {width:40px;height:40px;padding:10px;border-radius:50%;background:#4d5fff1a;color:var(--deep)}
+#savedChoices {margin-bottom:12px}
+#savedChoices button {color:var(--deep);background:var(--pale)}
+#providerTitle {margin:4px 0 8px;font-size:12px;color:var(--muted)}
+#choiceStatus {margin:0 0 14px;color:var(--muted)}
+
+/* Account dialog */
+#account[aria-busy=true] {cursor:wait}
+#account:lang(ja):has(#googleConfirm:not([hidden])) {width:min(520px,92vw)}
+#accountTitle {text-wrap:balance}
+.authErrorCode {display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+#googleProfile,.identity {display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+#googleProfile {margin-top:10px;padding:12px 16px;border-radius:12px;background:var(--paper)}
+.identity {margin-top:10px}
+.identity>svg {width:38px;height:38px;padding:10px;border-radius:50%;background:#4d5fff1a;color:var(--deep)}
+.identity div {flex:1;min-width:0}
+.identity strong,.identity small {display:block}
+.identity span {flex:none;padding:2px 10px;border-radius:20px;background:var(--paper);font-size:11px}
+.allowance {margin-top:16px;padding:16px 18px;border-radius:16px;background:var(--paper);font-size:12px}
+.usageLine {display:flex;align-items:baseline;justify-content:space-between;margin-top:4px}
+#usageLeft {font-size:24px;font-weight:400;font-variant-numeric:tabular-nums}
+#usageBar {appearance:none;display:block;width:100%;height:6px;margin:6px 0 10px}
+#usageBar::-webkit-progress-bar {background:#d9d9d9;border-radius:6px}
+#usageBar::-webkit-progress-value {background:var(--blue);border-radius:6px}
+#usageStatus {margin-top:6px}
+#googleCode {display:block;height:54px;margin-top:6px;text-align:center;text-transform:uppercase;font:500 19px ui-monospace,Consolas,monospace;letter-spacing:.06em}
+#googleCode[aria-invalid=true] {border-color:var(--red)}
+#accountLegal {border-top:1px solid var(--line)}
+#accountLegal .legalLinks {justify-content:flex-start;margin-top:8px}
+#loginConsent .agreement {margin-top:8px}
+#account .actions {flex-wrap:wrap;margin-top:16px}
+#account .actions button {font-size:13px}
+#account .actions .primary {flex:1 0 auto}
+#paidSoon {margin-left:auto;background:var(--paper);border-color:transparent;cursor:not-allowed}
+#paidSoon svg {width:15px;height:15px}
+#googleRetry {width:100%;margin-top:8px}
+#deleteAccountSection {margin-top:16px;padding-top:8px;border-top:1px solid var(--line)}
+#deleteAccountSection small {display:block}
+#googleDeleteAccount {margin-left:-12px;min-height:34px;color:var(--red)}
+#googleDeleteAccount svg {width:15px;height:15px}
+/* The settings carry the links only where there is no account menu. */
+body:has(#accountButton:not([hidden])) #options .legalLinks,
+#account:has(#accountUsage[hidden]) #accountLegal {display:none}
+#options .legalLinks {justify-content:flex-start}
+
+/* AI connections */
+#hub {width:min(520px,92vw)}
+.pair {display:flex;align-items:center;gap:8px;margin:8px 0}
+.pair>*:first-child {flex:1;min-width:0;overflow-wrap:anywhere}
+.pair button {flex:none}
+#hub button:not(.icon) {min-height:38px;padding:0 16px;font-size:12px}
+#hub h3 {margin:12px 0 4px;font-size:12px;color:var(--muted)}
+#hub .step {width:auto;height:auto;display:flex;align-items:center;gap:9px;margin-top:16px;border-radius:0;background:none;color:inherit;font-size:13px}
+#hub .step span:first-child {flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#4d5fff1a;color:var(--deep);font-size:11px}
+#endpoint {font:12px ui-monospace,Consolas,monospace;letter-spacing:0}
+#hub #reloadAI.primary {width:100%;min-height:46px;margin-top:8px;font-size:14px}
+#hub #reloadAI:not(.primary) {position:absolute;right:76px;top:25px;border-color:transparent;background:var(--paper)}
+#hub #reloadAI:not(.primary):hover {background:#e6e6e6}
+#cloudList .pair {margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+#cloudList .pair button:first-of-type {background:var(--pale);color:var(--deep);border-color:transparent}
+.registrationExpiry {flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#cloudPrivacy {margin:10px 0}
+#hub output:not(:empty),#pairing {display:block;border-radius:12px;background:var(--paper)}
+#hub output:not(:empty) {margin-top:10px;padding:12px;text-align:center;font:500 22px ui-monospace,Consolas,monospace;letter-spacing:.1em}
+#pairing {margin-top:14px;padding:14px 18px}
+#pairing #pin {background:white}
+#hubMessage {position:sticky;bottom:0;margin:0;padding:8px 0;background:white}
+#hub:has(#savedAI:not([hidden])) #cloudPrivacy {display:none}
+#hub #addAI:has(#pairing:not([hidden])) summary {pointer-events:none;list-style:none}
+/* One route at a time when it is opened from the first connection. */
+#hub:not([data-route=cloud]) #providerInstruction,
+#hub[data-route] #reloadAI,#hub[data-route] #savedAI,#hub[data-route] #pcPanel,
+#hub[data-route] #noRelay,#hub[data-route] summary,
+#hub[data-route=cloud] #other,#hub[data-route=cloud] [for=provider],#hub[data-route=cloud] #provider,
+#hub[data-route=mcp] #cloudPanel,#hub[data-route=mcp] #localSkillSetup,
+#hub[data-route=skill] #cloudPanel,#hub[data-route=skill] #localMcpSetup,
+#hub[data-route=skill] #localSkillSetup h3 {display:none}
+#hub[data-route] details {margin:0;padding:0;border:0}
+#hub[data-route=cloud] #pair {width:100%;min-height:46px;font-size:14px}
+#hub[data-route=cloud]:has(#pairing:not([hidden])) :is([for=endpoint],#endpoint,#copyUrl,#providerInstruction,#pair) {display:none}
+#hub[data-route=cloud]:has(#pairing:not([hidden])) .pair {margin:0}
+
+/* DEV only */
+#buildLabel[role=button] {cursor:pointer}
+#buildLabel[role=button]:hover {background:#3d3d3d}
+#debugMenu h3 {margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+#debugMenu p {margin:6px 0 12px}
+#debugMenu>button {width:100%;justify-content:flex-start;margin-bottom:8px}
+#debugGuest:enabled {color:var(--red);border-color:#dfb9b6}
+#debugMenu #debugStatus {margin:8px 0 0;padding:10px 14px;border-radius:12px;background:var(--paper);color:var(--ink)}
+
+@media(max-height:660px){#hub #reloadAI:not(.primary){top:19px;right:72px}}

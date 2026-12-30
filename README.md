@@ -4,6 +4,10 @@
 
 [日本語](README.ja.md) | [Website](https://meson-inc.github.io/AlwaysDuo/en/) | [Download](https://github.com/MESON-inc/AlwaysDuo/releases/latest)
 
+Before first use, both guests and signed-in players must agree to the terms and privacy policy. Both documents are available offline in the app. While sharing, your AI can request images without asking each time. Stopping cannot recall images already sent.
+
+**Internal testing** · [AlwaysDuo DEV downloads and test instructions](https://github.com/MESON-inc/AlwaysDuo/releases/tag/v0.1.0-dev.1) for Windows x64 and Apple silicon Macs.
+
 AlwaysDuo shows the game you are playing to your AI, so you can play and talk together. You choose one window, check the preview, and say "Let's play a game together!"
 
 - Works with ordinary games in windowed or borderless mode. It adds nothing to the game.
@@ -12,7 +16,7 @@ AlwaysDuo shows the game you are playing to your AI, so you can play and talk to
 
 | | |
 | --- | --- |
-| Supported AI | dots (OpenAI) |
+| Supported AI | ChatGPT, Claude, Meta Muse and others (cloud), AIs that can use skills such as dots, local MCP |
 | Supported systems | Windows x64, macOS on Apple Silicon |
 
 ## Get started
@@ -28,17 +32,18 @@ The steps your AI follows are in [docs/setup.md](docs/setup.md).
 1. Download AlwaysDuo from [Releases](https://github.com/MESON-inc/AlwaysDuo/releases/latest) and compare the file with the SHA-256 in the release notes.
    - **Windows**: extract the whole ZIP to a folder that can stay there, then open `AlwaysDuo.exe`. If you see "Windows protected your PC", choose "More info", then "Run anyway".
    - **Mac**: move `AlwaysDuo.app` to Applications first, then open it. If macOS blocks it, choose "Open Anyway" in System Settings under Privacy & Security. Allow Screen Recording there too.
-2. Press "Register the skill". Do not move the app afterwards.
-3. Choose your game window, press "Open preview", check it, and press "Start sharing".
-4. Say "Let's play a game together!" to your dot.
+2. Agree to the terms and the privacy policy, then choose "Continue as guest" or "Sign in with Google".
+3. Choose "Connect via cloud", pick your AI and add the URL to its MCP settings. Enter the code on the authorization page only, never in chat. For the skill with dots or a local MCP client, choose "Connect on this PC". See the [connection guide](docs/connections.md).
+4. Choose your game window, press "Open preview", check it, and press "Start sharing".
+5. Say "Let's play a game together!" to your AI.
 
 The warnings can appear because the Windows app has no publisher signature and the Mac app is not notarized by Apple.
 
 ## What is shared
 
-Only the window you choose and the game name you enter. Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots), so check the preview for notifications, chat and personal details. There is no AlwaysDuo server: the app hands pictures to the skill over `127.0.0.1` on your PC. Programs running as the same user on your PC are trusted.
+Only the window you choose and the game name you enter. Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots), so check the preview for notifications, chat and personal details. On cloud builds, requested frames, the game name and up to 15 seconds of history pass through a Cloudflare relay. The relay does not write images to the database. Pairing alone shares nothing. Stop sharing blocks new requests. The AI provider handles previously delivered images.
 
-Pictures for the AI are saved in `~/.alwaysduo/sessions/.client/images`. Those older than 15 minutes are removed at the next capture. You can delete the rest by hand.
+Local connections bypass the relay. The skill and CLI save JPEGs in `~/.alwaysduo/sessions/.client/images` and clean up files older than 15 minutes on the next capture. Dedicated MCP handles images in memory. [Connection and build settings](docs/connections.md)
 
 Exclusive fullscreen games and games that block screen capture may appear black.
 

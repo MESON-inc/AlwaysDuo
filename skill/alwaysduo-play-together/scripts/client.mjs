@@ -93,6 +93,7 @@ async function watch({key,source},cursor,seconds){
 }
 
 export async function main([command='discover',...args]){
+  if(command==='--help' && !args.length)return {help:'AlwaysDuo CLI. '+usage}
   const [arg,seconds]=args
   if(args.length>({join:1,watch:2,observe:1,replay:1}[command]??0) ||
       !['discover','join','watch','observe','replay','stop'].includes(command))throw Error(usage)

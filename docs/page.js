@@ -54,3 +54,6 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     }
   };
 }
+
+// The link to the manual steps also opens them.
+document.querySelector('a[href="#self"]').addEventListener("click", () => { $("self").open = true; });

@@ -10,17 +10,27 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test \"test/*.test.mjs\"",
-    "package": "node package.mjs"
+    "test": "node --test \"test/*.test.mjs\" \"build/*.test.mjs\"",
+    "package": "node package.mjs",
+    "build:dev:mac": "node package.mjs darwin dev",
+    "build:dev:win": "node package.mjs win32 dev",
+    "build:prod:mac": "node package.mjs darwin prod",
+    "build:prod:win": "node package.mjs win32 prod"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
-    "electron": "^45.8.2"
+    "electron": "^45.8.2",
+    "esbuild": "0.28.2"
   },
   "engines": {
     "node": ">=22.12.0"
   },
   "volta": {
     "node": "22.24.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "ws": "8.21.0",
+    "zod": "4.4.3"
   }
 }
