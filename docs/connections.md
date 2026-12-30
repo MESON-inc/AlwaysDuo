@@ -32,11 +32,11 @@ After choosing guest access or signing in for the first time, pick a connection 
 
 ## Build configuration
 
-Use Node 22.13+ and run `npm ci` in `app/`. A source launch reads only `ALWAYSDUO_DEV_ORIGIN`. DEV packages embed `ALWAYSDUO_DEV_ORIGIN`. Production packages embed `ALWAYSDUO_PROD_ORIGIN`. Set the origin to the operator-provided HTTPS origin with no path or trailing slash. The app appends `/play/mcp`. Explicit DEV and PROD builds require an origin. Source launches and legacy packaging without an origin are local-only. Never put server secrets in the desktop environment or the build. Different origins have separate registrations. There is no automatic transport fallback.
+Use Node 22.12+ and run `npm ci` in `app/`. A source launch reads only `ALWAYSDUO_DEV_ORIGIN`. DEV packages embed `ALWAYSDUO_DEV_ORIGIN`. Production packages embed `ALWAYSDUO_PROD_ORIGIN`. Set the origin to the operator-provided HTTPS origin with no path or trailing slash. The app appends `/play/mcp`. Explicit DEV and PROD builds require an origin. Source launches and legacy packaging without an origin are local-only. Never put server secrets in the desktop environment or the build. Different origins have separate registrations. There is no automatic transport fallback.
 
 ### DEV / PROD
 
-Node.js 22.13 以降で app ディレクトリから実行します。URL は HTTPS のオリジンのみを指定します。末尾のスラッシュや /play/mcp は含めません。
+Node.js 22.12 以降で app ディレクトリから実行します。URL は HTTPS のオリジンのみを指定します。末尾のスラッシュや /play/mcp は含めません。
 
 | 設定先 | 必要な環境変数 | macOS (arm64) | Windows (x64) |
 | --- | --- | --- | --- |
