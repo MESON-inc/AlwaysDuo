@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/img/hero.webp" alt="ソファに並んで座るプレイヤーと白い猫が、大きな画面のゲームを見ている"></p>
+<p align="center"><img src="docs/img/hero.webp" alt="AlwaysDuoの画面。ゲームのウィンドウをAIに共有している"></p>
 
 # AlwaysDuo
 
@@ -16,18 +16,26 @@ AlwaysDuo は、遊んでいるゲームの画面を AI に見せて、話しな
 
 | | |
 | --- | --- |
-| 対応している AI | dots（OpenAI） |
+| 対応している AI | ChatGPT、Claude、Meta Muse など（クラウド接続）、dots などのスキル対応 AI、ローカル MCP |
 | 対応している OS | Windows x64、macOS（Apple Silicon） |
 
 ## はじめかた
 
-1. 利用する接続方法を確認します。クラウド MCP 対応ビルドは AI 側のコネクター設定を使います。スキルで使う場合は dots をゲーム用 PC につなぎます。
-2. [Releases](https://github.com/MESON-inc/AlwaysDuo/releases/latest) から AlwaysDuo をダウンロードし、リリースノートの SHA-256 と照らし合わせます。
+dots をゲーム用の PC につなぎ、この PC の操作を許可します。[OpenAI の dots の案内（英語）](https://openai.com/index/introducing-dots/)をご覧ください。つないだら、こう伝えます。
+
+> このゲーム用PCにAlwaysDuoをセットアップしてください。手順は https://meson-inc.github.io/AlwaysDuo/setup.md に書いてあります。始める前に作業内容を簡単に説明して、私の返事を待ってください。終わったら私がやることも教えてください。
+
+AI が読む手順は [docs/setup.md](docs/setup.md) にあります。
+
+### 自分で導入する
+
+1. [Releases](https://github.com/MESON-inc/AlwaysDuo/releases/latest) から AlwaysDuo をダウンロードし、リリースノートの SHA-256 と照らし合わせます。
    - **Windows**: ZIP をすべて展開して、残しておける場所に置き、`AlwaysDuo.exe` を開きます。「Windows によって PC が保護されました」と出たら「詳細情報」→「実行」を選びます。
    - **Mac**: 先に `AlwaysDuo.app` を「アプリケーション」へ移してから開きます。止められたら「システム設定」→「プライバシーとセキュリティ」で「このまま開く」を選びます。画面収録も許可してください。
-3. 「AIを接続」で共有先を選びます。クラウド対応版では「クラウドに接続」を押し、表示された URL を AI の MCP 設定に追加します。AI を選んでコードを発行し、認証画面に入力してください。チャットには貼らないでください。ローカル MCP・スキル・CLI は「その他の接続方法」から選べます。従来版では「スキルを登録」を押してください。
+2. 利用規約とプライバシーポリシーに同意し、「ゲストで始める」か「Googleでログイン」を選びます。
+3. 「クラウドで接続」から AI を選び、表示された URL を AI の MCP 設定に追加します。発行したコードは認証画面だけに入力し、チャットには貼らないでください。dots のスキルやローカル MCP を使う場合は「このPCで接続」を選びます。詳しくは[接続ガイド](docs/connections.md)をご覧ください。
 4. ゲームのウィンドウを選んで「プレビューを開く」を押し、映るものを確かめてから「共有を開始」を押します。
-5. dots に「ゲーム一緒にやろ！」と話しかけます。
+5. AI に「ゲーム一緒にやろ！」と話しかけます。
 
 警告が出ることがあるのは、Windows 版に発行元の署名がなく、Mac 版が Apple の公証を受けていないためです。
 
@@ -45,7 +53,7 @@ AlwaysDuo は、遊んでいるゲームの画面を AI に見せて、話しな
 | --- | --- |
 | [`app/`](app) | デスクトップアプリ（Electron） |
 | [`skill/`](skill) | AI が使うスキルと CLI。[アプリとの通信の仕様（英語）](skill/PROTOCOL.md) |
-| [`docs/`](docs) | 紹介ページ |
+| [`docs/`](docs) | 紹介ページと、AI 向けの導入手順 |
 
 ## 開発
 

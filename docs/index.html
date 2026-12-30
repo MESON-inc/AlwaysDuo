@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AlwaysDuo: いつものゲームを、AIと一緒に</title>
-  <meta name="description" content="遊んでいるゲームの画面を AI に見せて、話しながら一緒に遊べる無料のアプリです。Windows と Mac に対応しています。">
-  <meta property="og:title" content="AlwaysDuo: いつものゲームを、AIと一緒に">
-  <meta property="og:description" content="遊んでいるゲームの画面を AI に見せて、話しながら一緒に遊べる無料のアプリです。">
+  <title>AlwaysDuo | ゲーム画面をAIに見せて一緒に遊べるアプリ</title>
+  <meta name="description" content="遊んでいるゲームの画面をAIアシスタントに見せるための無料のデスクトップアプリです。同じ画面を見ながらAIと話せます。WindowsとMacに対応しています。">
+  <meta name="theme-color" content="#080a1f">
+  <meta property="og:title" content="AlwaysDuo | ゲーム画面をAIに見せて一緒に遊べるアプリ">
+  <meta property="og:description" content="遊んでいるゲームの画面をAIアシスタントに見せるための無料のデスクトップアプリです。同じ画面を見ながらAIと話せます。WindowsとMacに対応しています。">
   <meta property="og:image" content="https://meson-inc.github.io/AlwaysDuo/img/og.jpg">
   <meta property="og:url" content="https://meson-inc.github.io/AlwaysDuo/">
   <meta property="og:type" content="website">
@@ -17,158 +18,284 @@
   <link rel="icon" href="img/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+2:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="page.js"></script>
 </head>
 <body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="wordmark" viewBox="0 0 608 106"><path d="M4 84.5 38 11l34 73.5M16 60h44M90 4v80.5M106 30l19 44 22-44 22 44 19-44M254 30v54.5M254 55a25 25 0 1 1-50 0 25 25 0 0 1 50 0M270 30l26 50M322 30l-29 58q-6 13-19 13h-6"/><path transform="translate(8)" d="M373 42c-4-8-12-12-22-12-12 0-20 5-20 13 0 9 10 10.5 21 12 12 1.5 23 3 23 12.5 0 8.5-10 12.5-22 12.5-13 0-21-5-25-13"/><path transform="translate(11)" d="M400 10h22c27 0 43 13 43 35s-16 35-43 35h-22zM484 30v28c0 14 9 22 22 22 14 0 23-8 23-22M529 30v54.5M592 55a24 25 0 1 1-48 0 24 25 0 0 1 48 0"/></symbol>
+</svg>
 <header class="hero">
-  <div class="wrap top">
-    <img src="img/icon.png" alt="">
-    <strong>AlwaysDuo</strong>
-    <a href="#start">はじめかた</a>
+  <nav class="wrap">
+    <svg class="wordmark" role="img" aria-label="AlwaysDuo"><use href="#wordmark"/></svg>
+    <a href="#how">しくみ</a>
+    <a href="#stream">配信での使い方</a>
+    <a href="#start">導入方法</a>
     <a href="en/" lang="en" hreflang="en">English</a>
-  </div>
+  </nav>
   <div class="wrap pitch">
-    <h1>いつものゲームを、<br>AIと一緒に。</h1>
-    <p>AlwaysDuo は、遊んでいるゲームの画面を AI に見せるアプリです。隣に座った友だちのように、同じ画面を見ながら話せます。</p>
-    <!-- Supported AIs are named here and in the list under #start. -->
-    <p>対応している AI は dots です。無料で使え、ゲームには何も追加しません。</p>
-    <div class="get">
-      <a class="button" href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-Windows-x64.zip">Windows 版をダウンロード<small>x64</small></a>
-      <a class="button" href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-macOS-arm64.zip">Mac 版をダウンロード<small>Apple Silicon</small></a>
+    <div>
+      <p class="kind">WindowsとMacで使える無料のデスクトップアプリ</p>
+      <h1>いつものゲームを<br>AIと一緒に遊ぼう</h1>
     </div>
-    <p class="legal">ゲストでもログインでも、ご利用には以下の両方への同意が必要です。<br><a href="legal/alwaysduo-terms.ja.html">利用規約</a> · <a href="legal/alwaysduo-privacy.ja.html">プライバシーポリシー</a></p>
+    <div>
+      <p>AlwaysDuoは遊んでいるゲームの画面をAIアシスタントに見せるツールです。AIも同じ画面を見ているので、プレイしながらそのまま話せます。</p>
+      <div class="get">
+        <button class="button" data-copy="コピーしました。AIに送ってください">AIへの依頼文をコピー</button>
+        <a href="#start">導入方法を見る</a>
+      </div>
+    </div>
   </div>
+  <div class="wrap demo" role="img" aria-label="AlwaysDuoの使用例。左のアプリにゲームのプレビューが映り、右でAIと会話している。落ちた理由を聞くと、AIが直前の9コマを見て跳ぶのが早かったと答える。">
+    <div class="appwin">
+      <div class="bar"><svg class="wordmark"><use href="#wordmark"/></svg><span>ゲスト</span></div>
+      <div class="stage">
+        <div class="stagehead"><span>プレビュー</span><em>共有中</em></div>
+        <canvas id="game"></canvas>
+      </div>
+      <div class="panel">
+        <div class="card">
+          <b>ゲーム画面の共有</b>
+          <small>共有先のAI</small><span class="field">ChatGPT</span>
+          <small>共有するウィンドウ</small><span class="field">Lantern Ravine</span>
+          <small>AIに伝えるゲーム名</small><span class="field">Lantern Ravine</span>
+        </div>
+        <span class="stop">共有を停止</span>
+      </div>
+    </div>
+    <div class="chatwin">
+      <div class="chathead">あなたのAI</div>
+      <p class="me" data-from=".6">ゲーム一緒にやろ！</p>
+      <p data-from="2.2">いいね。月がすごく大きい。</p>
+      <p class="me" data-from="6.4">いまなんで落ちた？</p>
+      <figure data-from="7.6"><canvas id="replay" width="720" height="405" data-columns="3" data-times="[3.3,3.55,3.8,4.05,4.3,4.55,4.8,5.05,5.3]"></canvas><figcaption>直前の画面を確認</figcaption></figure>
+      <p data-from="9">跳ぶのが少し早かったね。もっと端まで走ってから跳ぶと届きそう。</p>
+      <p data-from="16.4">お、越えた！</p>
+    </div>
+  </div>
+  <p class="wrap note">画面のゲームと会話はこのページ用のサンプルです。応答までの時間は実際より短くしています。 <button id="toggle" data-pause="動きを止める" data-play="動かす"></button></p>
 </header>
+
 <main>
-  <section class="talk">
-    <div class="wrap">
-      <h2>見ているから、話が通じる</h2>
-      <p class="lead">状況を言葉で説明しなくても大丈夫です。AI は共有された画面を見て答えます。</p>
-      <div class="scene">
-        <figure>
-          <img src="img/app-ja.webp" width="1620" height="1026" alt="AlwaysDuo の画面。左にゲームのプレビュー、右に共有するウィンドウと見守り設定がある">
-          <figcaption>AlwaysDuo の画面です。映っているゲームは説明用のイラストです。</figcaption>
-        </figure>
-        <dl class="lines">
-          <dt>あなた</dt>
-          <dd>「ゲーム一緒にやろ！」</dd>
-          <dd class="how">この一言で、AI が画面を見始めます。</dd>
-          <dt>あなた</dt>
-          <dd>「いまの、どこで落ちた？」</dd>
-          <dd class="how">AI は最大 15 秒前までのコマを振り返れます。</dd>
-          <dt>あなた</dt>
-          <dd>「このカード、なんて書いてある？」</dd>
-          <dd class="how">細かい文字は、その場面だけ高画質で見直します。</dd>
-        </dl>
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>ゲームとAIの間に入るツールです</h2>
+    <p class="lead">あなたが選んだゲームのウィンドウを撮影して、普段使っているAIに渡します。</p>
+    <ol class="flowline">
+      <li>
+        <div class="pic"><div class="mini"><i></i><canvas width="640" height="340" data-times="[2.02]"></canvas></div></div>
+        <h3>手持ちのゲーム</h3>
+        <p>ウィンドウ表示かボーダーレス表示で起動します。ゲームの改造は必要ありません。</p>
+      </li>
+      <li>
+        <div class="pic"><div class="card"><small>共有するウィンドウ</small><span class="field">Lantern Ravine</span><span class="go">共有を開始</span></div></div>
+        <h3>AlwaysDuo</h3>
+        <p>見せたいウィンドウを選んで「共有を開始」を押します。</p>
+      </li>
+      <li>
+        <div class="pic talkpic"><p class="me">ここの敵どう倒す？</p><p>盾を下げた瞬間がねらい目かな</p></div>
+        <h3>あなたのAI</h3>
+        <p>共有された画面を見ながら会話します。ChatGPTやClaude、Meta Museなどとつなげます。</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="see">
+  <div class="wrap">
+    <h2>遊びながらこんな話ができます</h2>
+    <p class="lead">何が起きたのかを文章で説明する必要はありません。AIは下のような画像を見て答えます。</p>
+    <div class="moments">
+      <article class="big">
+        <canvas width="1500" height="1125" data-columns="3" data-times="[13.1,13.3,13.5,13.7,13.9,14.1,14.3,14.5,14.7]" role="img" aria-label="足場を跳び越える場面を左上から順に9コマ並べた画像"></canvas>
+        <h3>「いまのジャンプ見てた？」</h3>
+        <p>AIは最大15秒前までの画面を9コマの画像で見返せます。負けた原因を一緒に探したいときにも使えます。</p>
+      </article>
+      <article>
+        <div class="item" aria-hidden="true">
+          <strong>灯守りのランタン</strong><small>遺物　★★★★</small>
+          <p>かざすと月の足場が3秒だけ現れる。走っているあいだは消えない。</p>
+        </div>
+        <h3>「このアイテムどう使うの？」</h3>
+        <p>小さい文字が読みにくいときはAIが高画質の画像で見直します。</p>
+      </article>
+      <article>
+        <div class="flow">
+          <canvas width="960" height="180" data-columns="3" data-times="[14.2,15.8,17.4]" aria-hidden="true"></canvas>
+          <canvas width="960" height="432" data-times="[18.2]" role="img" aria-label="今の画面の上に直近5秒の3コマが並んだ画像"></canvas>
+        </div>
+        <h3>「次はどっちに行けばいい？」</h3>
+        <p>直近5秒の画面も一緒に届くので、AIはそこまでの動きも見て答えられます。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="stream" id="stream">
+  <div class="wrap">
+    <div>
+      <h2>ひとり配信の話し相手にも使えます</h2>
+      <p class="lead">コメントが少ない時間やロード中でも会話を続けやすくなります。AIは同じ画面を見ているので、いまのプレイについて話せます。</p>
+      <dl>
+        <dt>配信の画面には何も出ません</dt>
+        <dd>AlwaysDuoがゲームや配信の画面に何かを重ねて表示することはありません。</dd>
+        <dt>AIに見えるのはゲームだけです</dt>
+        <dd>共有するのは選んだウィンドウだけです。配信ソフトやDMの画面はAIに届きません。</dd>
+        <dt>AIの声も配信に入れられます</dt>
+        <dd>AIと音声で話す場合は、配信ソフトでAIアプリの音声を取り込んでください。</dd>
+      </dl>
+    </div>
+    <figure>
+      <div class="desk" aria-hidden="true">
+        <div class="win game"><b>ゲーム</b><canvas width="900" height="560" data-times="[3]" data-anchor=".45"></canvas><em>AIに見える</em></div>
+        <div class="win chat"><b>コメント欄</b><i></i><i></i><i></i><i></i></div>
+        <div class="win dm"><b>DM</b><i></i><i></i></div>
+        <div class="win soft"><b>配信ソフト</b><i></i><i></i></div>
+      </div>
+      <figcaption>配信中のデスクトップの例です。黄色い枠のウィンドウだけがAIに共有されます。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="start" id="start">
+  <div class="wrap">
+    <h2>セットアップはAIに頼めます</h2>
+    <p class="lead">OpenAIのdotsのように、PCを操作できるAIへ次の文章を送ってください。</p>
+    <div class="ask">
+      <p id="prompt">このゲーム用PCにAlwaysDuoをセットアップしてください。手順は https://meson-inc.github.io/AlwaysDuo/setup.md に書いてあります。始める前に作業内容を簡単に説明して、私の返事を待ってください。終わったら私がやることも教えてください。</p>
+      <button class="button" data-copy="コピーしました">コピーする</button>
+    </div>
+    <p class="fine">AIが読む<a href="setup.md">手順書</a>は誰でも見られます。</p>
+    <p class="fine need"><b>必要なもの</b>　Windows（x64）かMac（Apple Silicon）のPCと、そのPCの操作を許可したAIが必要です。<a href="https://openai.com/index/introducing-dots/">dots</a>をつなぐ方法はOpenAIの案内（英語）に載っています。PCを操作できるAIがなくても、<a href="#self">自分で導入</a>すればChatGPTやClaudeなどとつなげます。</p>
+    <p class="fine need">ゲストでもログインしても、使い始める前に<a href="legal/alwaysduo-terms.ja.html">利用規約</a>と<a href="legal/alwaysduo-privacy.ja.html">プライバシーポリシー</a>への同意が必要です。</p>
+
+    <div class="split">
+      <div class="theirs">
+        <h3>AIがやること</h3>
+        <ul>
+          <li>GitHubからアプリをダウンロードして、配布元のファイルと同じか照合する</li>
+          <li>ファイルを展開して決まった場所に置く</li>
+          <li>ゲーム画面を見るためのスキルを登録する</li>
+          <li>動作を確認してアプリを開く</li>
+        </ul>
+      </div>
+      <div class="yours">
+        <h3>あなたがやること</h3>
+        <ul>
+          <li>AIの説明を読んで、進めてよいか返事をする</li>
+          <li>OSの警告が出たときに開くかどうかを決める（Macでは画面収録も許可する）</li>
+          <li>アプリで利用規約とプライバシーポリシーを読み、同意するかを決める</li>
+          <li>共有先のAIとゲームのウィンドウを選び、プレビューを確認して「共有を開始」を押す</li>
+          <li>AIに「ゲーム一緒にやろ！」と話しかける</li>
+        </ul>
       </div>
     </div>
-  </section>
 
-  <section id="start">
-    <div class="wrap">
-      <h2>はじめかた</h2>
-      <p class="lead">ゲームをする PC で、一度だけ準備します。</p>
-      <ol class="steps">
-        <li><div>
-          <h3>AI の接続方法を選ぶ</h3>
-          <p>クラウド MCP 対応版なら、AI のコネクター設定を使います。スキルを使う場合は、ゲーム用 PC に dots を接続してください。</p>
-        </div></li>
-        <li><div>
-          <h3>AlwaysDuo を開く</h3>
-          <div class="os">
-            <div>
-              <h4>Windows</h4>
-              <p>ZIP をすべて展開し、<code>AlwaysDuo.exe</code> を開きます。「Windows によって PC が保護されました」と出たら、「詳細情報」から「実行」を選びます。</p>
-            </div>
-            <div>
-              <h4>Mac</h4>
-              <p><code>AlwaysDuo.app</code> を「アプリケーション」に移してから開きます。止められたら、「システム設定」の「プライバシーとセキュリティ」で「このまま開く」を選びます。画面収録も許可してください。</p>
-            </div>
-          </div>
-          <p>警告が出ることがあるのは、Windows 版に発行元の署名がなく、Mac 版が Apple の公証を受けていないためです。ファイルが本物かどうかは、<a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest">配布ページ</a>の SHA-256 で確かめられます。</p>
-        </div></li>
-        <li><div>
-          <h3>「AIを接続」で共有先を選ぶ</h3>
-          <p>クラウド対応版では、MCP の URL を AI に設定し、コードを認証画面へ入力します。登録だけでは共有は始まりません。ローカル接続は「その他の接続方法」から選べます。旧版は「スキルを登録」を押します。</p>
-        </div></li>
-        <li><div>
-          <h3>ゲームを選んで「共有を開始」を押す</h3>
-          <p>ゲームはウィンドウ表示かボーダーレス表示で起動します。プレビューで映るものを確かめてから共有し、AI に「ゲーム一緒にやろ！」と話しかけてください。</p>
-        </div></li>
+    <figure class="app">
+      <img src="img/app-ja.webp" width="1620" height="1074" loading="lazy" alt="AlwaysDuoの画面。左にゲームのプレビュー、右に共有先のAIと共有するウィンドウの設定がある">
+      <figcaption>アプリの画面です。共有の開始と停止はあなたが操作します。</figcaption>
+    </figure>
+
+    <details id="self">
+      <summary>自分で導入する</summary>
+      <ol>
+        <li><a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-Windows-x64.zip">Windows版</a>か<a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest/download/AlwaysDuo-macOS-arm64.zip">Mac版</a>をダウンロードします。</li>
+        <li>WindowsではZIPをすべて展開して<code>AlwaysDuo.exe</code>を開きます。フォルダはあとで動かさない場所に置いてください。Macでは<code>AlwaysDuo.app</code>を「アプリケーション」に移してから開きます。</li>
+        <li>警告が出た場合、Windowsでは「詳細情報」から「実行」を選びます。Macでは「システム設定」の「プライバシーとセキュリティ」で「このまま開く」を選びます。画面収録も同じ場所で許可します。</li>
+        <li>利用規約とプライバシーポリシーに同意し、ゲストで始めるかGoogleでログインします。</li>
+        <li>「クラウドで接続」からAIを選びます。表示されたURLをAIのMCPサーバー設定に追加し、発行したコードをAIの認証画面に入力してください。コードはチャットに貼らないでください。</li>
+        <li>ゲームのウィンドウを選び、プレビューを確認して「共有を開始」を押します。</li>
       </ol>
-    </div>
-  </section>
+      <p>Windows版には発行元の署名がなく、Mac版はAppleの公証を受けていません。そのため警告が出ることがあります。ファイルが本物かどうかは<a href="https://github.com/MESON-inc/AlwaysDuo/releases/latest">配布ページ</a>のSHA-256で確認できます。</p>
+      <p>dotsのスキルやローカルMCPを使う場合は「このPCで接続」を選びます。詳しくは<a href="https://github.com/MESON-inc/AlwaysDuo/blob/main/docs/connections.md">接続ガイド</a>をご覧ください。</p>
+    </details>
+  </div>
+</section>
 
-  <section class="share">
-    <div class="wrap">
-      <h2>見せるのは、選んだウィンドウだけ</h2>
-      <p class="lead">クラウド対応版では、AI が要求した画像とゲーム名、最大15秒の履歴が Cloudflare 経由で届きます。ローカル接続はこの中継を使いません。共有中は AI が毎回の確認なしに画像を取得でき、停止しても送信済みの画像は回収できません。</p>
-      <div class="pair">
-        <div>
-          <h3>AI に見えるもの</h3>
-          <ul class="plain">
-            <li>選んだウィンドウに映っている映像</li>
-            <li>あなたが入力したゲーム名</li>
-          </ul>
-          <p class="lead">AI が開いた画像は会話に含まれ、AI のオンラインサービス（dots なら OpenAI）に送られます。通知やチャット、個人情報が映っていないか、共有の前に確かめてください。</p>
-        </div>
-        <div>
-          <h3>AlwaysDuo がしないこと</h3>
-          <ul class="plain">
-            <li>ゲームの操作</li>
-            <li>音声の取得</li>
-            <li>ゲームのメモリの読み取りや、ファイルの追加</li>
-            <li>ほかのウィンドウや、デスクトップ全体の撮影</li>
-            <li>利用者の操作なしで共有を再開すること</li>
-          </ul>
-        </div>
+<section class="safe">
+  <div class="wrap">
+    <h2>ゲームのプログラムには触れません</h2>
+    <div class="pair">
+      <div>
+        <h3>AlwaysDuoがしないこと</h3>
+        <ul>
+          <li>ゲームの操作</li>
+          <li>ゲームのメモリの読み取りやファイルの追加</li>
+          <li>音声の取得</li>
+          <li>ほかのウィンドウやデスクトップ全体の撮影</li>
+          <li>あなたの操作なしで共有を始めること</li>
+        </ul>
+      </div>
+      <div>
+        <h3>AIに渡るもの</h3>
+        <ul>
+          <li>選んだウィンドウに映っている映像</li>
+          <li>あなたが入力したゲーム名</li>
+          <li>直前の画面（最大15秒前まで）</li>
+        </ul>
+        <p>クラウド接続ではMESONがCloudflare上で運用するサーバーが画像を中継します。画像はサーバーのデータベースに保存しません。PC内で完結するローカル接続ではこの中継を使いません。</p>
+        <p>共有中はAIが毎回の確認なしに画像を取得できます。届いた画像はAIのサービスに送られ、共有を止めても取り消せません。共有する前に、通知や個人情報が映っていないか確認してください。</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section>
-    <div class="wrap">
-      <h2>困ったとき</h2>
-      <div class="answers">
-        <details>
-          <summary>どの AI で使えますか？</summary>
-          <p><a href="#start">はじめかた</a>に載せている AI に対応しています。そのほかの AI も、同じ PC でスキルを読み、コマンドを実行し、画像を開けるなら動く可能性がありますが、確認していません。</p>
-        </details>
-        <details>
-          <summary>どのゲームでも使えますか？</summary>
-          <p>ウィンドウ表示かボーダーレス表示のゲームで使えます。排他フルスクリーンのゲームや、画面の撮影を防いでいるゲームは、黒い画面になることがあります。</p>
-        </details>
-        <details>
-          <summary>AI が反応しません</summary>
-          <p>AlwaysDuo の表示が「共有中」になっているか確かめてください。スキルを登録した直後は、新しい会話で話しかけると認識されることがあります。</p>
-        </details>
-        <details>
-          <summary>AI の反応が遅れます</summary>
-          <p>「見守り設定」で「速度優先」を選ぶと、AI が画面を見る間隔が短くなります。会話の内容や、AI が画像を読む時間によっても変わります。</p>
-        </details>
-        <details>
-          <summary>やめるときは？</summary>
-          <p>「共有を停止」を押すか、AlwaysDuo を閉じます。AI との連携もやめる場合は、「AIを接続」（旧版は「スキル登録済み」）から登録を解除して、アプリを削除してください。AI が見た画像は、ユーザーフォルダの <code>.alwaysduo</code> に残ることがあります。フォルダごと消してかまいません。</p>
-        </details>
-      </div>
+<section class="faq">
+  <div class="wrap">
+    <h2>よくある質問</h2>
+    <div>
+      <details>
+        <summary>使うとBANされませんか？</summary>
+        <p>AlwaysDuoは画面を撮影するだけで、ゲームのプログラムは変更しません。ただし使ってよいかどうかはゲームの運営が決めることです。対戦中に外部から助言を受けることを禁じているゲームや大会もあります。ランク戦や大会で使う前に規約を確認してください。</p>
+      </details>
+      <details>
+        <summary>ゲームは重くなりますか？</summary>
+        <p>影響はPCとゲームによって変わります。標準の設定では1秒に5コマを撮影し、画像を長辺960ピクセルまで縮小します。重いと感じたら詳細設定でフレームレートと画像サイズを下げてください。</p>
+      </details>
+      <details>
+        <summary>AIはすぐ反応しますか？</summary>
+        <p>AIが画面を見る間隔は標準で約5秒、「速度優先」で約2秒です。画像を読む時間も加わるので、一瞬の判断が必要な場面での指示には向きません。</p>
+      </details>
+      <details>
+        <summary>どのゲームでも使えますか？</summary>
+        <p>ウィンドウ表示かボーダーレス表示のゲームで使えます。排他フルスクリーンのゲームと画面の撮影を防いでいるゲームでは、画面が黒くなることがあります。</p>
+      </details>
+      <details>
+        <summary>どのAIで使えますか？</summary>
+        <p>クラウド接続ではChatGPT、Claude、Meta Museなどを選べます。選べるAIはアプリの「AIを接続」で確認できます。dotsのようにスキルを使えるAIや、ローカルMCPに対応したAIアプリとはPC内で直接つなげます。</p>
+      </details>
+      <details>
+        <summary>無料で使えますか？</summary>
+        <p>アプリは無料です。クラウド接続で共有できる時間はゲストが1日30分、Googleでログインすると1日60分です。日本時間の午前0時にリセットされます。ローカル接続にこの制限はありません。AIのサービス側の料金や利用上限は別にかかります。</p>
+      </details>
+      <details>
+        <summary>AIが反応しません</summary>
+        <p>AlwaysDuoの表示が「共有中」になっていて、「共有先のAI」が話しているAIと同じか確認してください。接続した直後は、新しい会話を始めると認識されることがあります。</p>
+      </details>
+      <details>
+        <summary>やめるときは？</summary>
+        <p>共有をやめるには「共有を停止」を押すかAlwaysDuoを閉じます。アンインストールするときは「AIを接続」から登録を解除してアプリを削除してください。スキルを使った場合はユーザーフォルダの<code>.alwaysduo</code>に画像が残ることがありますが、フォルダごと削除して問題ありません。</p>
+      </details>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="dev">
-    <div class="wrap">
-      <h2>開発者の方へ</h2>
-      <p>ソースコードは <a href="https://github.com/MESON-inc/AlwaysDuo">GitHub</a> で公開しています。不具合の報告や提案は <a href="https://github.com/MESON-inc/AlwaysDuo/issues">Issues</a> へお寄せください。</p>
-      <p>自分で作ったゲームの出来事を AI に伝えられる Unity SDK を準備しています。</p>
-    </div>
-  </section>
+<section class="last">
+  <div class="wrap">
+    <h2>まずはAIに頼んでみてください</h2>
+    <button class="button" data-copy="コピーしました。AIに送ってください">AIへの依頼文をコピー</button>
+  </div>
+</section>
 </main>
 <footer>
   <div class="wrap">
-    <p><a href="legal/alwaysduo-terms.ja.html">利用規約</a> · <a href="legal/alwaysduo-privacy.ja.html">プライバシーポリシー</a></p>
-    <p>© 2026 <a href="https://meson.tokyo">MESON, Inc.</a> <a href="https://github.com/MESON-inc/AlwaysDuo/blob/main/LICENSE">MIT License</a></p>
-    <p>AlwaysDuo は OpenAI の製品ではなく、OpenAI との提携や承認を示すものではありません。ChatGPT と dots は OpenAI のサービスです。</p>
+    <p>AlwaysDuoはオープンソースです。ソースコードは<a href="https://github.com/MESON-inc/AlwaysDuo">GitHub</a>にあります。不具合の報告や提案は<a href="https://github.com/MESON-inc/AlwaysDuo/issues">Issues</a>に書いてください。自作のゲームからAIに情報を送れるUnity SDKも準備中です。</p>
+    <p><a href="legal/alwaysduo-terms.ja.html">利用規約</a>　<a href="legal/alwaysduo-privacy.ja.html">プライバシーポリシー</a></p>
+    <p>© 2026 <a href="https://www.meson.tokyo/">MESON, Inc.</a>　<a href="https://github.com/MESON-inc/AlwaysDuo/blob/main/LICENSE">MIT License</a></p>
+    <p>AlwaysDuoはOpenAIの製品ではありません。OpenAIとの提携関係はなく、承認も受けていません。ChatGPTとdotsはOpenAIのサービスです。</p>
   </div>
 </footer>
+<p id="copied" class="symbols" role="status"></p>
 </body>
 </html>

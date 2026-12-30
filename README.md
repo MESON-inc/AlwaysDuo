@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/img/hero.webp" alt="A player and a cream-white cat sit side by side on a sofa, watching a game on a large screen"></p>
+<p align="center"><img src="docs/img/hero.webp" alt="The AlwaysDuo app, sharing a game window with an AI"></p>
 
 # AlwaysDuo
 
@@ -16,18 +16,26 @@ AlwaysDuo shows the game you are playing to your AI, so you can play and talk to
 
 | | |
 | --- | --- |
-| Supported AI | dots (OpenAI) |
+| Supported AI | ChatGPT, Claude, Meta Muse and others (cloud), AIs that can use skills such as dots, local MCP |
 | Supported systems | Windows x64, macOS on Apple Silicon |
 
 ## Get started
 
-1. Cloud-enabled builds use your AI’s MCP connector settings. For the local skill, connect dots to the gaming PC.
-2. Download AlwaysDuo from [Releases](https://github.com/MESON-inc/AlwaysDuo/releases/latest) and compare the file with the SHA-256 in the release notes.
+Connect dots to your gaming PC and allow it to use the PC. See [OpenAI's introduction to dots](https://openai.com/index/introducing-dots/). Then tell it:
+
+> Please set up AlwaysDuo on this gaming PC. The steps are at https://meson-inc.github.io/AlwaysDuo/setup.md. Before you start, tell me briefly what you will do and wait for my answer. When you are done, tell me what is left for me to do.
+
+The steps your AI follows are in [docs/setup.md](docs/setup.md).
+
+### Set it up yourself
+
+1. Download AlwaysDuo from [Releases](https://github.com/MESON-inc/AlwaysDuo/releases/latest) and compare the file with the SHA-256 in the release notes.
    - **Windows**: extract the whole ZIP to a folder that can stay there, then open `AlwaysDuo.exe`. If you see "Windows protected your PC", choose "More info", then "Run anyway".
    - **Mac**: move `AlwaysDuo.app` to Applications first, then open it. If macOS blocks it, choose "Open Anyway" in System Settings under Privacy & Security. Allow Screen Recording there too.
-3. Select **Connect AI**. On cloud-enabled builds choose **Connect to cloud**, add the URL to your AI’s MCP settings, select the provider and generate a code. Enter it on the authorization page only. Choose **Other connections** for local MCP, the skill or CLI. On earlier releases use **Register the skill**.
+2. Agree to the terms and the privacy policy, then choose "Continue as guest" or "Sign in with Google".
+3. Choose "Connect via cloud", pick your AI and add the URL to its MCP settings. Enter the code on the authorization page only, never in chat. For the skill with dots or a local MCP client, choose "Connect on this PC". See the [connection guide](docs/connections.md).
 4. Choose your game window, press "Open preview", check it, and press "Start sharing".
-5. Say "Let's play a game together!" to your dot.
+5. Say "Let's play a game together!" to your AI.
 
 The warnings can appear because the Windows app has no publisher signature and the Mac app is not notarized by Apple.
 
@@ -45,7 +53,7 @@ Exclusive fullscreen games and games that block screen capture may appear black.
 | --- | --- |
 | [`app/`](app) | The desktop app (Electron) |
 | [`skill/`](skill) | The skill and the CLI the AI uses. [How they talk to the app](skill/PROTOCOL.md) |
-| [`docs/`](docs) | The website |
+| [`docs/`](docs) | The website, and the setup steps for AI assistants |
 
 ## Development
 

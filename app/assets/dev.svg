@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect x="34" y="34" width="444" height="444" rx="101" fill="#19283e"/>
-  <path d="M102 279V117Q102 72 139 95L203 137Q256 124 309 137L373 95Q410 72 410 117V279Z" fill="#ffd36a"/>
-  <path d="M127 174V119L174 150M385 174V119L338 150" fill="#ec7643"/>
-  <rect x="139" y="177" width="234" height="87" rx="43.5" fill="#19283e"/>
-  <path d="M193 209V233M319 209V233" stroke="white" stroke-linecap="round" stroke-width="19"/>
-  <path d="M238 222Q256 244 274 222" stroke="#ffd36a" stroke-width="11" fill="none" stroke-linecap="round"/>
-  <path fill="#ffd36a" fill-rule="evenodd" d="M92 308H141Q192 308 192 365Q192 422 141 422H92ZM121 333V397H139Q162 397 162 365Q162 333 139 333Z M210 308H292V332H239V352H286V376H239V398H294V422H210Z M307 308H340L365 387L389 308H421L381 422H348Z"/>
+  <rect x="34" y="34" width="444" height="444" rx="101" fill="#1e1e1e"/>
+  <path d="M250 84A84 84 0 0 0 250 252Z" fill="#fbe233"/>
+  <path d="M262 116A84 84 0 0 1 262 284Z" fill="#4d5fff"/>
+  <path fill="#fbe233" fill-rule="evenodd" d="M92 308H141Q192 308 192 365Q192 422 141 422H92ZM121 333V397H139Q162 397 162 365Q162 333 139 333Z M210 308H292V332H239V352H286V376H239V398H294V422H210Z M307 308H340L365 387L389 308H421L381 422H348Z"/>
 </svg>

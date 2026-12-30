@@ -25,7 +25,7 @@ export function openShareWindow(folder) {
   const title = displayTitle(environment);
   const win = window = new BrowserWindow({
     title, width: 1080, height: 716, minWidth: 840, minHeight: 600,
-    backgroundColor: "#faf9f6", autoHideMenuBar: true,
+    backgroundColor: "#f0f0f0", autoHideMenuBar: true,
     webPreferences: {
       preload: join(folder, "preload.cjs"), sandbox: true, contextIsolation: true,
       nodeIntegration: false, backgroundThrottling: false, spellcheck: false, partition: "persist:alwaysduo",

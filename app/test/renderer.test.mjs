@@ -18,7 +18,6 @@ test("title follows explicit selection, remains editable, mute retries the same 
   const track=new EventTarget();
   Object.assign(track,{readyState:"live",muted:false,stop(){},applyConstraints:async options=>{rate=options.frameRate.max}});
   const stream={getTracks:()=>[track],getVideoTracks:()=>[track]};
-  Object.assign(ui.empty,{width:336,height:228,getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}})})});
   Object.assign(ui.preview,{readyState:4,videoWidth:800,videoHeight:500,play:async()=>{}});
   Object.assign(ui.windows,{replaceChildren(){},add(item){this.selectedOptions=[item]}});
   const globals={

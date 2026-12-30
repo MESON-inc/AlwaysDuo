@@ -44,7 +44,7 @@ export function screenGuide({app,BrowserWindow,nativeImage,screen,shell,systemPr
       width,height,x:r.x+Math.round((r.width-width)/2),y:r.y+r.height-height-22,
       title:name,show:false,frame:false,resizable:false,minimizable:false,
       maximizable:false,fullscreenable:false,alwaysOnTop:true,skipTaskbar:true,
-      backgroundColor:"#19283e",
+      backgroundColor:"#1e1e1e",
       webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,
         partition:"screen-guide",preload:join(folder,"screen-guide.cjs")}
     });

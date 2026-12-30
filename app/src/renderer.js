@@ -1,7 +1,6 @@
 import {consent} from "./consent.js";
 import { usageClock, timeLabel } from "./usage-clock.js";
 import { displayTitle, environmentBadge, sharingAction } from "./environment.js";
-import { drawLandscape } from "./scenery.js";
 import { hub } from "./hub.js";
 import { setup } from "./setup.js";
 import { WindowHistory, current, fit } from "./grid.js";
@@ -332,7 +331,6 @@ ui.tune.onclick=()=>{
 ui.closeOptions.onclick=()=>ui.options.close();
 ui.defaults.onclick=()=>configure(captureSettings());
 startLanguage(ui.language);
-drawLandscape(ui.empty);
 const justAgreed=await consent(ui,bridge);
 configure(await bridge.settings().catch(()=>null),false);
 const manager=await hub(ui,bridge,justAgreed);
