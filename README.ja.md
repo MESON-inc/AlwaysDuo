@@ -6,8 +6,6 @@
 
 初回はゲストでもログインでも、アプリで利用規約とプライバシーポリシーを確認して同意してください。両方ともオフラインで読めます。共有中はAIが毎回の確認なしで画像を取得できます。共有を止めても送信済みの画像は回収できません。
 
-**社内テスト用**　[AlwaysDuo DEV のダウンロードと確認手順](https://github.com/MESON-inc/AlwaysDuo/releases/tag/v0.1.0-dev.1)（Windows x64・Mac Apple Silicon）
-
 AlwaysDuo は、遊んでいるゲームの画面を AI に見せて、話しながら一緒に遊ぶためのアプリです。ウィンドウを 1 つ選び、プレビューを確かめて、「ゲーム一緒にやろ！」と話しかけます。
 
 - ウィンドウ表示かボーダーレス表示の、普通のゲームで使えます。ゲームには何も追加しません。
@@ -29,7 +27,7 @@ AI が読む手順は [docs/setup.md](docs/setup.md) にあります。
 
 ### 自分で導入する
 
-1. [Releases](https://github.com/MESON-inc/AlwaysDuo/releases/latest) から AlwaysDuo をダウンロードし、リリースノートの SHA-256 と照らし合わせます。
+1. [Releases](https://github.com/MESON-inc/AlwaysDuo/releases/latest) から AlwaysDuo をダウンロードし、添付の `SHA256SUMS.txt` にある SHA-256 と照らし合わせます。
    - **Windows**: ZIP をすべて展開して、残しておける場所に置き、`AlwaysDuo.exe` を開きます。「Windows によって PC が保護されました」と出たら「詳細情報」→「実行」を選びます。
    - **Mac**: 先に `AlwaysDuo.app` を「アプリケーション」へ移してから開きます。止められたら「システム設定」→「プライバシーとセキュリティ」で「このまま開く」を選びます。画面収録も許可してください。
 2. 利用規約とプライバシーポリシーに同意し、「ゲストで始める」か「Googleでログイン」を選びます。

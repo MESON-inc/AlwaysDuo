@@ -6,8 +6,6 @@
 
 Before first use, both guests and signed-in players must agree to the terms and privacy policy. Both documents are available offline in the app. While sharing, your AI can request images without asking each time. Stopping cannot recall images already sent.
 
-**Internal testing** · [AlwaysDuo DEV downloads and test instructions](https://github.com/MESON-inc/AlwaysDuo/releases/tag/v0.1.0-dev.1) for Windows x64 and Apple silicon Macs.
-
 AlwaysDuo shows the game you are playing to your AI, so you can play and talk together. You choose one window, check the preview, and say "Let's play a game together!"
 
 - Works with ordinary games in windowed or borderless mode. It adds nothing to the game.
@@ -29,7 +27,7 @@ The steps your AI follows are in [docs/setup.md](docs/setup.md).
 
 ### Set it up yourself
 
-1. Download AlwaysDuo from [Releases](https://github.com/MESON-inc/AlwaysDuo/releases/latest) and compare the file with the SHA-256 in the release notes.
+1. Download AlwaysDuo from [Releases](https://github.com/MESON-inc/AlwaysDuo/releases/latest) and compare the file with the SHA-256 in the attached `SHA256SUMS.txt`.
    - **Windows**: extract the whole ZIP to a folder that can stay there, then open `AlwaysDuo.exe`. If you see "Windows protected your PC", choose "More info", then "Run anyway".
    - **Mac**: move `AlwaysDuo.app` to Applications first, then open it. If macOS blocks it, choose "Open Anyway" in System Settings under Privacy & Security. Allow Screen Recording there too.
 2. Agree to the terms and the privacy policy, then choose "Continue as guest" or "Sign in with Google".
