@@ -46,6 +46,26 @@ A wrong key closes the connection without a reply.
 
 A fresh capture is a 4-byte JSON length, the JSON and the JPEG.
 
+## Games with the SDK
+
+A game with the [Unity SDK](../sdk/unity/README.md) opens its own endpoint, without the app. It uses the same two files in `~/.alwaysduo/sessions/game-SESSION/`, on Windows with the access list inherited from the user profile. The SDK removes them when the game stops sharing, and at the next start if the game was killed. The CLI reaches it with `game` and `run` only. The dedicated MCP and the cloud do not.
+
+Key, request line and reply have the format above. `run` is followed by the arguments.
+
+| Command | Effect |
+| --- | --- |
+| `state` | `protocol` (`alwaysduo.game/1`), `session`, `game`, `about` and `actions` (`id`, `description`, `argsSchema`) as JSON |
+| `run ACTION SIZE` | Followed by SIZE bytes of UTF-8 JSON, up to 256 KiB, 0 for no arguments. Returns `status`, `message` and `result` as JSON |
+
+| `status` | Meaning |
+| --- | --- |
+| `ok`, `failed` | The action ran. `failed` is the refusal of the game, or an exception in it |
+| `unknown_action`, `invalid_args` | Nothing was run |
+| `busy` | Another action is running. Nothing was run or queued. The CLI asks again for 15 seconds |
+| `not_responding` | The main thread did not start the action within 5 seconds. It will not run later |
+
+The CLI waits 30 seconds for `run` and never repeats it after sending. It reports `unknown` if no answer came.
+
 ## Freshness
 
 `watch` without seconds never presents an old picture as the current one.

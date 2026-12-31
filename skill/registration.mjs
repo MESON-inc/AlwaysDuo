@@ -11,7 +11,7 @@ export const name='alwaysduo-play-together'
 export const source=fileURLToPath(new URL('./'+name,import.meta.url))
 export const isSkill=dir=>['SKILL.md','scripts/alwaysduo.mjs','scripts/session.mjs']
   .every(file=>existsSync(join(dir,file)))
-const complete=dir=>isSkill(dir) && ['client','ipc','window-watch'].every(m=>existsSync(join(dir,'scripts',m+'.mjs')))
+const complete=dir=>isSkill(dir) && ['client','game','ipc','window-watch'].every(m=>existsSync(join(dir,'scripts',m+'.mjs')))
 const stat=path=>lstatSync(path,{throwIfNoEntry:false})
 const same=(a,b)=>process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b
 const portable=path=>path.toLowerCase().endsWith(sep+join('resources/app/skill',name))

@@ -10,7 +10,7 @@ AlwaysDuo shows the game you are playing to your AI, so you can play and talk to
 
 - Works with ordinary games in windowed or borderless mode. It adds nothing to the game.
 - The AI can look at the current screen, look closer at small text, and look back up to 15 seconds.
-- It watches and talks. It does not control the game or record audio.
+- It watches and talks. It does not control ordinary games or record audio. Only a game whose developer added the [Unity SDK](sdk/unity/README.md) can offer the AI actions.
 
 | | |
 | --- | --- |
@@ -41,6 +41,8 @@ The warnings can appear because the Windows app has no publisher signature and t
 
 Only the window you choose and the game name you enter. Pictures the AI opens become part of your conversation and are sent to its online service (OpenAI for dots), so check the preview for notifications, chat and personal details. On cloud builds, requested frames, the game name and up to 15 seconds of history pass through a Cloudflare relay. The relay does not write images to the database. Pairing alone shares nothing. Stop sharing blocks new requests. The AI provider handles previously delivered images.
 
+Games with the SDK send the AI what their actions return, on this PC and without the relay.
+
 Local connections bypass the relay. The skill and CLI save JPEGs in `~/.alwaysduo/sessions/.client/images` and clean up files older than 15 minutes on the next capture. Dedicated MCP handles images in memory. [Connection and build settings](docs/connections.md)
 
 Exclusive fullscreen games and games that block screen capture may appear black.
@@ -51,6 +53,7 @@ Exclusive fullscreen games and games that block screen capture may appear black.
 | --- | --- |
 | [`app/`](app) | The desktop app (Electron) |
 | [`skill/`](skill) | The skill and the CLI the AI uses. [How they talk to the app](skill/PROTOCOL.md) |
+| [`sdk/unity/`](sdk/unity) | The Unity SDK, for games that let the AI act in them |
 | [`docs/`](docs) | The website, and the setup steps for AI assistants |
 
 ## Development
@@ -68,7 +71,7 @@ npm run package -- win32     # or darwin. Writes to app/dist
 Build the Mac package on a Mac. "Register the skill" also works when you run from source and links to this repository.
 For a first registration without the app window, run `node skill/register.mjs`. To move from the source version to a downloaded app, unregister in the source version first.
 
-Report problems and ideas in [Issues](https://github.com/MESON-inc/AlwaysDuo/issues). We are preparing a Unity SDK that lets your own game tell the AI what is happening in it.
+Report problems and ideas in [Issues](https://github.com/MESON-inc/AlwaysDuo/issues).
 
 ## License
 

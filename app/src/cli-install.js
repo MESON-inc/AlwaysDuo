@@ -90,7 +90,7 @@ export function cliInstaller({home=homedir(),exe=process.execPath,folder,platfor
       owned:!path.present || (record?.owned??false)});
     let state;
     if(path.conflict)state="conflict";
-    else if(!existsSync(exe) || !["alwaysduo","client","session","ipc","window-watch"].every(m=>existsSync(join(folder,"scripts",m+".mjs"))))state="incomplete";
+    else if(!existsSync(exe) || !["alwaysduo","client","game","session","ipc","window-watch"].every(m=>existsSync(join(folder,"scripts",m+".mjs"))))state="incomplete";
     else if(!record)state=otherCommand()?"collision":"missing";
     else if(record.exe!==exe || record.entry!==entry)state="previous";
     else if(!path.present || (!win && !(stat(file).mode&0o100)))state="repair";
