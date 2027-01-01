@@ -6,7 +6,7 @@ import {setTimeout as sleep} from 'node:timers/promises'
 import {performance} from 'node:perf_hooks'
 import {openSession} from './session.mjs'
 import {windowWatch} from './window-watch.mjs'
-import {describeGame,runAction} from './game.mjs'
+import {describeGame,isAction,runAction} from './game.mjs'
 
 const root=process.env.ALWAYSDUO_SESSIONS || join(homedir(),'.alwaysduo','sessions')
 const usage='Use discover, join [ID], watch CURSOR [1..60], observe [--high], replay [1..15] or stop. Games with actions: game [ID], run ACTION [ID] [-]'
@@ -103,9 +103,9 @@ async function game(command,args,read){
   const input=command==='run' && args.at(-1)==='-'
   const [action,id]=command==='run'?args.slice(0,input?-1:undefined):[null,...args]
   if(args.length>(command==='game'?1:input?3:2) || (id!==undefined && !/^game-[0-9a-f]{32}$/.test(id)) ||
-      (command==='run' && !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(action??'')))throw Error(usage)
+      (command==='run' && !isAction(action)))throw Error(usage)
   const dirs=(await sessions('game')).map(name=>join(root,name))
-  return command==='game'?describeGame(dirs,id):runAction(dirs,action,id,input?await read():'')
+  return command==='game'?describeGame(dirs,id):runAction(dirs,action,id,input?await read():undefined)
 }
 
 export async function main([command='discover',...args],read=stdin){

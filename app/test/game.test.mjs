@@ -22,7 +22,7 @@ function setup(t) {
 }
 
 // Stands in for the SDK. answer(action, body) returns the reply, or null to drop the connection.
-async function startGame(t, root, game, answer) {
+async function startGame(t, root, game, answer, actions = [{id:"look", description:"State"}]) {
   const session = randomBytes(16).toString("hex"), key = randomBytes(32).toString("hex");
   const calls = [];
   const server = createServer(socket => {
@@ -34,8 +34,7 @@ async function startGame(t, root, game, answer) {
       if (end < 0) return;
       const [version, given, op, action, size] = data.subarray(0, end).toString().split(" ");
       if (version !== "AD1" || given !== key) return socket.destroy();
-      let reply = {protocol:"alwaysduo.game/1", session, game, about:"Start with look.",
-        actions:[{id:"look", description:"State"}]};
+      let reply = {protocol:"alwaysduo.game/1", session, game, about:"Start with look.", actions};
       if (op === "run") {
         const body = data.subarray(end + 1);
         if (body.length < Number(size)) return;
@@ -74,6 +73,16 @@ test("a game with the SDK is described and acted in, apart from shared windows",
   assert.deepEqual(game.calls, [["draft", long], ["look", ""]]);
 });
 
+test("a game cannot put a shell command into an action ID", async t => {
+  const {root, cli} = setup(t);
+  for (const id of ["look&calc.exe", "$(id)", "look\n", 5, undefined]) {
+    const game = await startGame(t, root, "A", () => ({status:"ok"}), [{id:"look"}, {id}]);
+    const described = await cli(["game", game.id]);
+    assert.equal(described.status, "offline");
+    assert.ok(described.warnings.some(w => w.id === game.id && w.status === "invalid"));
+  }
+});
+
 test("busy is asked again, but an action without an answer never runs twice", async t => {
   const {root, cli} = setup(t);
   let busy = 2;
@@ -103,6 +112,8 @@ test("several games need an ID, dead ones are reported, bad input never reaches 
   assert.equal((await cli(["run", "look", "game-" + "1".repeat(32)])).status, "not_found");
   assert.equal((await cli(["run", "look", b.id, "-"], "[1]")).status, "invalid_args");
   assert.equal((await cli(["run", "look", b.id, "-"], "{oops")).status, "invalid_args");
+  assert.equal((await cli(["run", "look", b.id, "-"], "")).status, "invalid_args");
+  assert.equal((await cli(["run", "look", b.id, "-"], " \r\n")).status, "invalid_args");
   assert.equal((await cli(["run", "Look now", b.id])).status, "error");
   assert.equal((await cli(["run"])).status, "error");
   assert.equal((await cli(["game", "../x"])).status, "error");

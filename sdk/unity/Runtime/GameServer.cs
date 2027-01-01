@@ -19,6 +19,7 @@ namespace AlwaysDuo
     {
         private const int MaxLine = 200;
         private const int MaxBody = 262144;
+        private const int MaxReply = 1048576; // The CLI reads no more.
         private const int MaxClients = 16;
         private const int ReadTimeoutMs = 1500;
         private const int StartTimeoutMs = 5000;
@@ -32,7 +33,6 @@ namespace AlwaysDuo
         private readonly TcpListener _listener = new TcpListener(IPAddress.Loopback, 0);
         private readonly HashSet<TcpClient> _clients = new HashSet<TcpClient>();
         private volatile bool _stopped;
-        private int _running;
 
         public GameServer(string game, string about, ActionList actions, SynchronizationContext main, Action<Exception> report)
         {
@@ -111,9 +111,10 @@ namespace AlwaysDuo
                 _clients.Add(client);
             }
 
+            NetworkStream stream = null;
             try
             {
-                NetworkStream stream = client.GetStream();
+                stream = client.GetStream();
                 JObject reply;
                 // Closing the socket ends a read that takes too long.
                 using (var timeout = new Timer(_ => client.Close(), null, ReadTimeoutMs, Timeout.Infinite))
@@ -141,6 +142,13 @@ namespace AlwaysDuo
                 }
 
                 byte[] data = Encoding.UTF8.GetBytes(reply.ToString(Formatting.None));
+                if (data.Length > MaxReply)
+                {
+                    _report(new InvalidOperationException("The reply is over 1 MiB and was left out: " + data.Length + " bytes"));
+                    reply = Reply((string)reply["status"], "The action ran, but its answer was over 1 MiB and was left out.");
+                    data = Encoding.UTF8.GetBytes(reply.ToString(Formatting.None));
+                }
+
                 var packet = new byte[data.Length + 4];
                 packet[0] = (byte)(data.Length >> 24);
                 packet[1] = (byte)(data.Length >> 16);
@@ -149,7 +157,7 @@ namespace AlwaysDuo
                 Buffer.BlockCopy(data, 0, packet, 4, data.Length);
                 await stream.WriteAsync(packet, 0, packet.Length).ConfigureAwait(false);
             }
-            catch (Exception e) when (IsDisconnect(e))
+            catch (Exception e) when (stream == null || IsDisconnect(e))
             {
                 // The client left or was too slow.
             }
@@ -183,7 +191,7 @@ namespace AlwaysDuo
         /// <summary>One at a time, never queued: "busy" and "not_responding" mean that nothing was run.</summary>
         private async Task<JObject> RunAsync(string id, byte[] body)
         {
-            if (!_actions.TryGet(id, out GameAction action))
+            if (!_actions.TryGet(id, out _))
             {
                 return Reply("unknown_action", null);
             }
@@ -191,27 +199,27 @@ namespace AlwaysDuo
             JObject args;
             try
             {
-                args = body.Length == 0 ? new JObject() : JObject.Parse(Encoding.UTF8.GetString(body));
+                args = body.Length == 0 ? new JObject() : ParseArgs(body);
             }
             catch (JsonException e)
             {
                 return Reply("invalid_args", e.Message);
             }
 
-            if (Interlocked.CompareExchange(ref _running, 1, 0) != 0)
+            if (!_actions.TryBegin())
             {
                 return Reply("busy", null);
             }
 
             try
             {
-                var done = new TaskCompletionSource<GameResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+                var done = new TaskCompletionSource<JObject>(TaskCreationOptions.RunContinuationsAsynchronously);
                 int claimed = 0;
                 _main.Post(_ =>
                 {
                     if (Interlocked.CompareExchange(ref claimed, 1, 0) == 0)
                     {
-                        OnMainThread(action, args, done);
+                        OnMainThread(id, args, done);
                     }
                 }, null);
 
@@ -222,44 +230,67 @@ namespace AlwaysDuo
                     return Reply("not_responding", null);
                 }
 
-                GameResult result = await done.Task.ConfigureAwait(false);
-                JObject reply = Reply(result.IsSuccess ? "ok" : "failed", result.Message);
-                if (result.Data != null)
-                {
-                    reply["result"] = result.Data;
-                }
-
-                return reply;
+                return await done.Task.ConfigureAwait(false);
             }
             finally
             {
-                Interlocked.Exchange(ref _running, 0);
+                _actions.End();
             }
         }
 
-        private void OnMainThread(GameAction action, JObject args, TaskCompletionSource<GameResult> done)
+        // JObject.Parse would turn text that looks like a date into another text.
+        private static JObject ParseArgs(byte[] body)
         {
-            if (_stopped)
+            var text = new StringReader(Encoding.UTF8.GetString(body));
+            using (var reader = new JsonTextReader(text) { DateParseHandling = DateParseHandling.None })
             {
-                done.SetResult(GameResult.Failure("The game stopped sharing."));
+                JObject args = JObject.Load(reader);
+                while (reader.Read())
+                {
+                    // Throws if anything but a comment follows.
+                }
+
+                return args;
+            }
+        }
+
+        private void OnMainThread(string id, JObject args, TaskCompletionSource<JObject> done)
+        {
+            // The game may have stopped, or changed its actions, since the request came in.
+            if (_stopped || !_actions.TryGet(id, out GameAction action))
+            {
+                done.SetResult(Reply("unknown_action", null));
                 return;
             }
 
             _ = ExecuteAsync(action, args, done);
         }
 
-        private async Task ExecuteAsync(GameAction action, JObject args, TaskCompletionSource<GameResult> done)
+        private async Task ExecuteAsync(GameAction action, JObject args, TaskCompletionSource<JObject> done)
         {
+            JObject reply;
             try
             {
                 GameResult result = await action.Execute(args);
-                done.SetResult(result ?? GameResult.Failure("The action returned no result."));
+                if (result == null)
+                {
+                    throw new InvalidOperationException("The action returned no result: " + action.Id);
+                }
+
+                reply = Reply(result.IsSuccess ? "ok" : "failed", result.Message);
+                if (result.Data != null)
+                {
+                    reply["result"] = result.Data;
+                }
             }
             catch (Exception e)
             {
+                // The text may hold paths or names, so it stays in the log of the game.
                 _report(e);
-                done.TrySetResult(GameResult.Failure(e.Message));
+                reply = Reply("unknown", "An error in the game ended the action. It may have run in part: check the game before you try again.");
             }
+
+            done.SetResult(reply);
         }
 
         private static JObject Reply(string status, string message)
@@ -275,9 +306,7 @@ namespace AlwaysDuo
 
         private static bool IsDisconnect(Exception e)
         {
-            // GetStream throws InvalidOperationException if the client has already left.
-            // ObjectDisposedException, after a timeout, derives from it.
-            return e is IOException || e is InvalidOperationException;
+            return e is IOException || e is ObjectDisposedException; // Disposed after a timeout
         }
 
         private bool IsAuthorized(string[] request)

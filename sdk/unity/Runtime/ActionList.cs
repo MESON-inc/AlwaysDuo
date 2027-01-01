@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System.Threading;
 using Newtonsoft.Json.Linq;
 
 namespace AlwaysDuo
@@ -9,6 +10,19 @@ namespace AlwaysDuo
     internal sealed class ActionList
     {
         private readonly SortedDictionary<string, GameAction> _actions = new SortedDictionary<string, GameAction>(StringComparer.Ordinal);
+
+        private int _running;
+
+        /// <summary>One action at a time, also when sharing stops and starts again in the meantime.</summary>
+        public bool TryBegin()
+        {
+            return Interlocked.CompareExchange(ref _running, 1, 0) == 0;
+        }
+
+        public void End()
+        {
+            Interlocked.Exchange(ref _running, 0);
+        }
 
         public void Register(GameAction action)
         {

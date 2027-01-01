@@ -48,18 +48,19 @@ A fresh capture is a 4-byte JSON length, the JSON and the JPEG.
 
 ## Games with the SDK
 
-A game with the [Unity SDK](../sdk/unity/README.md) opens its own endpoint, without the app. It uses the same two files in `~/.alwaysduo/sessions/game-SESSION/`, on Windows with the access list inherited from the user profile. The SDK removes them when the game stops sharing, and at the next start if the game was killed. The CLI reaches it with `game` and `run` only. The dedicated MCP and the cloud do not.
+A game with the [Unity SDK](../sdk/unity/README.md) opens its own endpoint, without the app. It uses the same two files in `~/.alwaysduo/sessions/game-SESSION/`, which is private in the same way. The SDK removes them when the game stops sharing, and at the next start if the game was killed. The CLI reaches it with `game` and `run` only. The dedicated MCP and the cloud do not.
 
 Key, request line and reply have the format above. `run` is followed by the arguments.
 
 | Command | Effect |
 | --- | --- |
 | `state` | `protocol` (`alwaysduo.game/1`), `session`, `game`, `about` and `actions` (`id`, `description`, `argsSchema`) as JSON |
-| `run ACTION SIZE` | Followed by SIZE bytes of UTF-8 JSON, up to 256 KiB, 0 for no arguments. Returns `status`, `message` and `result` as JSON |
+| `run ACTION SIZE` | Followed by SIZE bytes of UTF-8 JSON, up to 256 KiB, 0 for no arguments. Returns `status`, `message` and `result` as JSON, up to 1 MiB. A longer answer is left out, and `message` says so |
 
 | `status` | Meaning |
 | --- | --- |
-| `ok`, `failed` | The action ran. `failed` is the refusal of the game, or an exception in it |
+| `ok`, `failed` | The action ran. `failed` is the refusal of the game |
+| `unknown` | An error in the game ended the action. It may have run in part. The text of the error is only in the log of the game |
 | `unknown_action`, `invalid_args` | Nothing was run |
 | `busy` | Another action is running. Nothing was run or queued. The CLI asks again for 15 seconds |
 | `not_responding` | The main thread did not start the action within 5 seconds. It will not run later |

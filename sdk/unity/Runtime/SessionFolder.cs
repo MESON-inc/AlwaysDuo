@@ -50,8 +50,8 @@ namespace AlwaysDuo
 
         public void Publish(int port)
         {
-            Directory.CreateDirectory(_path);
-            MakePrivate(_path);
+            Directory.CreateDirectory(Path.GetDirectoryName(_path));
+            CreatePrivate(_path);
             Write(KeyFile, Key);
             Write(PortFile, port.ToString()); // Last, because it makes the game discoverable.
         }
@@ -141,10 +141,13 @@ namespace AlwaysDuo
             return BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
         }
 
-        // On Windows the folder inherits the access list of the user profile, which other users cannot read.
-        private static void MakePrivate(string path)
+        // In the Editor the build target does not tell which system this runs on.
+        private static void CreatePrivate(string path)
         {
-#if !UNITY_EDITOR_WIN && !UNITY_STANDALONE_WIN
+#if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
+            WindowsFolder.CreatePrivate(path);
+#else
+            Directory.CreateDirectory(path);
             if (chmod(path, 0x1C0) != 0) // 0700
             {
                 throw new IOException("Could not make the session folder private");
@@ -152,7 +155,7 @@ namespace AlwaysDuo
 #endif
         }
 
-#if !UNITY_EDITOR_WIN && !UNITY_STANDALONE_WIN
+#if !(UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR))
         [DllImport("libc", SetLastError = true)]
         private static extern int chmod(string path, uint mode);
 #endif

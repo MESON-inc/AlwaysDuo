@@ -13,7 +13,7 @@ namespace AlwaysDuo
         {
             IsSuccess = isSuccess;
             Message = message;
-            Data = data;
+            Data = (JObject)data?.DeepClone(); // The game may go on changing its own object.
         }
 
         public static GameResult Success(string message, JObject data = null)

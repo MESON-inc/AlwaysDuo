@@ -9,11 +9,19 @@ const maxArgs=262144
 const busyMs=15000
 const replyMs=30000
 
+// The AI writes the ID into a shell command, so a game must not choose freely.
+export const isAction=id=>typeof id==='string' && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(id)
+
+// A 64-bit ID does not fit a JavaScript number. Keep its digits.
+const parse=text=>JSON.parse(text,(_key,value,context)=>
+  typeof value==='number' && !Number.isSafeInteger(value) && /^-?\d+$/.test(context?.source)?JSON.rawJSON(context.source):value)
+
 async function open(dir){
   const peer=await localPeer(dir)
   if(!peer)return null
-  const p=JSON.parse(await peer.once('state'))
-  if(p?.protocol!=='alwaysduo.game/1' || p.session!==peer.session || typeof p.game!=='string' || !Array.isArray(p.actions))
+  const p=parse(await peer.once('state'))
+  if(p?.protocol!=='alwaysduo.game/1' || p.session!==peer.session || typeof p.game!=='string' || !Array.isArray(p.actions) ||
+      !p.actions.every(a=>isAction(a?.id)))
     throw Error('Invalid game')
   return {id:basename(dir),peer,game:p.game,about:p.about,actions:p.actions}
 }
@@ -39,21 +47,22 @@ export async function describeGame(dirs,id){
 }
 export async function runAction(dirs,action,id,input){
   // PowerShell adds a byte order mark.
-  const json=input.replace(/^\uFEFF/,'').trim()
-  if(json){
+  const json=input?.replace(/^\uFEFF/,'').trim()
+  // Empty input is an error too: the command before the pipe has probably failed.
+  if(json!==undefined){
     let args
     try{args=JSON.parse(json)}catch(e){return {status:'invalid_args',action,message:e.message}}
     if(!args || typeof args!=='object' || Array.isArray(args))
       return {status:'invalid_args',action,message:'Pass one JSON object'}
   }
-  const body=Buffer.from(json)
+  const body=Buffer.from(json??'')
   if(body.length>maxArgs)return {status:'invalid_args',action,message:'Too long'}
   const {choice,value}=await choose(dirs,id)
   if(!choice)return value
   const until=performance.now()+busyMs
   while(true){
     let reply
-    try{reply=JSON.parse(await choice.peer.once('run '+action+' '+body.length,{body,timeout:replyMs}))}
+    try{reply=parse(await choice.peer.once('run '+action+' '+body.length,{body,timeout:replyMs}))}
     catch(e){
       if(e.sent===false)return {status:'offline',games:[],warnings:[]}
       return {status:'unknown',id:choice.id,action,message:'No answer. The action may have run: check the game before you try again.'}
