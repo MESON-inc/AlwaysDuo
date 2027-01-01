@@ -1,0 +1,6 @@
+{
+    "name": "AlwaysDuo.Room.Editor",
+    "rootNamespace": "AlwaysDuo.Room",
+    "references": ["AlwaysDuo.Room", "AlwaysDuo.Reflexes", "Unity.XR.Management", "Unity.XR.Management.Editor"],
+    "includePlatforms": ["Editor"]
+}
