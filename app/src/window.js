@@ -12,6 +12,7 @@ import { captureSettings, cleanTitle } from "./settings.js";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { WindowSession } from "./session.js";
+import { announceWindow, forgetWindow } from "./shared-window.js";
 import { findWindows } from "./windows.js";
 
 let window;
@@ -61,6 +62,7 @@ export function openShareWindow(folder) {
     source = selected = null;
     const previous = publisher;
     publisher = null;
+    if (previous) forgetWindow();
     links.stop();
     try { previous?.close(reason); }
     catch (err) { console.error("AlwaysDuo session cleanup:", err.message); }
@@ -190,6 +192,7 @@ export function openShareWindow(folder) {
     try { await links.start(live,target); }
     catch { if(publisher===live)reset("ipc_error"); throw Error("Connection failed"); }
     if (publisher !== live) throw Error("Sharing stopped");
+    if (process.platform === "win32") announceWindow(source.id, live.id);
     return live.id;
   });
   handle("poll", id => {

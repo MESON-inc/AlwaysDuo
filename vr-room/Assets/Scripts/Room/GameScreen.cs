@@ -13,7 +13,7 @@ namespace AlwaysDuo.Room
         private const float CenterHeight = 1.4f;
         private const float Frame = 0.02f;
         private const float SearchSeconds = 1;
-        private const string NothingChosen = "映すゲームが選ばれていません\n\nPCの画面の左側「2. 大画面に映すゲーム」で選んでください";
+        private const string NothingChosen = "AlwaysDuoでゲームの共有を始めると、ここに映ります\n\nAlwaysDuoを使わないときは、PCの「AlwaysDuo Room」の\nウィンドウ左側「2. 大画面に映すゲーム」で選んでください";
         private const string NoPicture = "ゲームの映像を待っています\n\n最小化していたら元に戻してください\n排他的フルスクリーンなら、ボーダーレスに変えてください";
         private const string WindowGone = "ゲームのウィンドウが閉じました\n\nまた開けば、自動で映します";
 

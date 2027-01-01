@@ -2,6 +2,7 @@ import { app } from "electron";
 import { join } from "node:path";
 import { environment } from "./relay-config.js";
 import { removeLeftovers } from "./session.js";
+import { forgetWindow } from "./shared-window.js";
 import { openShareWindow } from "./window.js";
 
 if (!app.isPackaged && environment === "dev") {
@@ -15,6 +16,7 @@ else {
     process.env.ALWAYSDUO_SESSIONS = join(app.getPath("userData"), "sessions");
   }
   removeLeftovers();
+  forgetWindow();
   app.on("second-instance", show);
   app.on("window-all-closed", () => app.quit());
   void app.whenReady().then(show);

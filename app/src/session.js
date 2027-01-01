@@ -30,7 +30,7 @@ const codes = new Set(["started","recovered","muted","video_unavailable","captur
   "sample_stale","jpeg_invalid","sample_invalid","track_ended","user_stop","window_closed",
   "navigation","renderer_gone","ipc_error","image_io_failed","source_lost","retry_timeout","cleanup_failed"]);
 
-const sessionsRoot = () => process.env.ALWAYSDUO_SESSIONS || join(homedir(), ".alwaysduo", "sessions");
+export const sessionsRoot = () => process.env.ALWAYSDUO_SESSIONS || join(homedir(), ".alwaysduo", "sessions");
 
 // Call once at app start. Only one app runs at a time, so any session found
 // then was left by a crash. The CLI would keep trying to reach it.

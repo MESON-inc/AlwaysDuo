@@ -18,6 +18,8 @@ Both files are removed when sharing stops, or at the next start if the app was k
 The CLI saves pictures in `.client/images` and removes its own files older than 15 minutes at the next capture.
 `share-diagnostics.jsonl` holds the time, a reason code and a failure count. It never holds pictures, titles or paths.
 
+While a window is shared on Windows, `shared-window` in the parent folder holds its number (HWND) and the session, for [AlwaysDuo Room](../vr-room/README.md) on the same PC. It holds no title or picture, is written for every kind of connection, and gives no access. It is removed when sharing stops and at the next start of the app.
+
 ## Dedicated connections
 
 Cloud sharing reads one in-memory session and exposes no IPC endpoint. Local stdio MCP publishes only `ipc-v1`. Its per-window credential is HMAC-SHA256 of the UTF-8 string `AD1 window-SESSION` with the client profile key decoded from hex, encoded as lowercase hex. The CLI skips those endpoints. Dedicated MCP skips CLI endpoints and returns inline JPEGs with no image cache. A stopped session accepts no new reads.

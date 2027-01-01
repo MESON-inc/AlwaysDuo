@@ -26,6 +26,7 @@ namespace AlwaysDuo.Room
         private Vector2 _scroll;
         private PcWindow[] _windows = Array.Empty<PcWindow>();
         private float _untilRefresh;
+        private readonly SharedWindow _shared = new SharedWindow();
 
         private void Awake()
         {
@@ -102,8 +103,25 @@ namespace AlwaysDuo.Room
             _untilRefresh -= Time.unscaledDeltaTime;
             if (_untilRefresh <= 0)
             {
-                _untilRefresh = 2;
+                _untilRefresh = 1;
                 _windows = WindowTap.Windows();
+                FollowSharing();
+            }
+        }
+
+        // The last choice counts: a new share replaces what was picked here, and the other way round.
+        // When sharing stops, the player goes on playing, so the picture stays.
+        private void FollowSharing()
+        {
+            if (!_shared.TryTakeNew(out IntPtr handle))
+            {
+                return;
+            }
+
+            PcWindow window = _windows.FirstOrDefault(w => w.Handle == handle);
+            if (window.Title != null)
+            {
+                _screen.Show(window);
             }
         }
 
@@ -154,6 +172,7 @@ namespace AlwaysDuo.Room
 
             GUILayout.Space(8);
             GUILayout.Label("2. 大画面に映すゲーム: " + (_screen.Title ?? "未選択"));
+            GUILayout.Label("AlwaysDuoで共有すると自動で映ります。ここでも選べます。");
             _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(220));
             foreach (PcWindow window in _windows)
             {

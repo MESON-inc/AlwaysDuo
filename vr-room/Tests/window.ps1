@@ -25,6 +25,7 @@ public class TestWindow : Form {
 '@
 $window = New-Object TestWindow
 $window.Text = $Title
+[Console]::Out.WriteLine("handle " + $window.Handle)
 $end = New-Object System.Windows.Forms.Timer
 $end.Interval = $Seconds * 1000
 $end.add_Tick({ $window.Close() })

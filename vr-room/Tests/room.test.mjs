@@ -7,6 +7,7 @@ import { once } from "node:events";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { announceWindow, forgetWindow } from "../../app/src/shared-window.js";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
@@ -87,4 +88,29 @@ test("the big screen shows the chosen window", {skip, timeout:60000}, async t =>
   open();
   while (!await shows()) await sleep(100); // And comes back with its next window
   assert.doesNotMatch(log(), /^\w*(Exception|Error): |Could not capture/m);
+});
+
+test("the big screen follows the window shared in AlwaysDuo", {skip, timeout:60000}, async t => {
+  const open = async () => {
+    const [command, args] = powershell("window.ps1", "AlwaysDuo shared picture " + Math.random());
+    const window = spawn(command, args, {stdio:["ignore", "pipe", "inherit"], windowsHide:true});
+    t.after(() => window.kill());
+    let text = "";
+    while (!/handle \d+\s/.test(text)) text += (await once(window.stdout, "data"))[0];
+    return {window, id:"window:" + text.match(/handle (\d+)/)[1] + ":0"};
+  };
+  const {dir, cli, log} = start(t, "-connect"), root = join(dir, "sessions");
+  const game = await find(cli), shows = async () => (await cli(["run", "robot.state", game.id])).result.screenShowsGame;
+  assert.equal(await shows(), false);
+  const first = await open(), second = await open();
+  announceWindow(first.id, "1".repeat(32), root);
+  while (!await shows()) await sleep(100);
+  announceWindow(second.id, "2".repeat(32), root); // Another game is shared
+  while ((log().match(/window chosen/g) ?? []).length < 2 || !await shows()) await sleep(100);
+  first.window.kill();
+  forgetWindow(root); // Sharing ends, the player plays on
+  await sleep(1500);
+  assert.equal(await shows(), true);
+  second.window.kill();
+  while (await shows()) await sleep(100);
 });
