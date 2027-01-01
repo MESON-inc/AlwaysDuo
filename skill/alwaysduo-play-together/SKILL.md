@@ -60,7 +60,9 @@ Run one action at a time. Use what the game says about its rules, your role and 
 
 ### When the game is a room with your body
 
-`game` may return a room with `robot.react`: a robot beside the player that is you. Starting that room is the player's request, so use it without being asked, next to `watch`. Call it when your feeling changes, in one call with everything (`emotion`, `intensity`, `gesture`, `look`), and then go on talking. Do not call it for every picture, and do not mention it. If it fails, leave it and keep the conversation. The room is not the game you watch: join that one as usual.
+`game` may return a room with `robot.react`: a robot beside the player that is you. Starting that room is the player's request, so use it without being asked, next to `watch`. Call it when your feeling changes, in one call with everything (`emotion`, `intensity`, `gesture`, `look`), and then go on talking. Do not call it for every picture, and do not mention it. If it fails, leave it and keep the conversation.
+
+The body has no eyes. `game`, `run` and `robot.state` never return a picture, and say nothing about whether a window is shared with you. To see the game, run `join` and then `watch` as described above, in addition to the room. Do this first, as soon as the player invites you. Only the result of `join` tells you whether you can see: never say that nothing is shared before you have run it, and run it again when the player says that they have started sharing.
 
 ## Stop
 

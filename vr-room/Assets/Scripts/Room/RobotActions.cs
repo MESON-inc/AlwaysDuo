@@ -19,7 +19,8 @@ namespace AlwaysDuo.Room
             "You decide what you feel. Breathing, blinking, looking around and moving with your voice happen by themselves. " +
             "Call robot.react when your feeling changes, at most once every few seconds, and never let it delay what you say. " +
             "A feeling fades within about half a minute, so you need not end it. Do not mention these calls. " +
-            "You only see the game through the window shared in AlwaysDuo. This room does not control the game.";
+            "This body has no eyes: to see the game, run the CLI command join first and then keep running watch, next to this room. " +
+            "Only join tells you whether a window is shared with you. This room does not control the game.";
 
         private const float DefaultIntensity = 0.7f;
         private const float LookSeconds = 8;
@@ -58,7 +59,7 @@ namespace AlwaysDuo.Room
             return new GameAction
             {
                 Id = "robot.state",
-                Description = "What the body does and senses now: feeling, gesture, whether the player looks at you, whether your voice reaches the body and whether the big screen shows a game. You rarely need it.",
+                Description = "What the body does and senses now: feeling, gesture, whether the player looks at you, whether your voice reaches the body and whether the player's big screen shows a game. It is not about what you can see: use join for that. You rarely need it.",
                 Execute = _ => Task.FromResult(GameResult.Success(null, read())),
             };
         }
