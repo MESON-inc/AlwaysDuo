@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { connect } from "node:net";
 import { once } from "node:events";
 import { join } from "node:path";
-import { tmpdir, userInfo } from "node:os";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 // The real C# SDK, built without Unity, and the real CLI. Packages do not contain the SDK.
@@ -19,7 +19,8 @@ test("the Unity SDK", {skip, concurrency:true}, async t => {
   execFileSync("dotnet", ["build", host, "-c", "Release", "-v", "q", "--artifacts-path", dir]);
   const game = (name, body) => t.test(name, {timeout:30000}, async t => {
     const root = join(dir, name), env = {...process.env, ALWAYSDUO_SESSIONS:root};
-    const child = spawn("dotnet", [join(dir, "bin/GameHost/release/GameHost.dll")], {env, stdio:["pipe", "pipe", "inherit"]});
+    const child = spawn("dotnet", [join(dir, "bin/GameHost/release/GameHost.dll")],
+      {env, stdio:["pipe", "pipe", "inherit"], timeout:30000, killSignal:"SIGKILL"});
     t.after(() => { child.stdin.end(); return once(child, "close"); });
     let log = "";
     child.stdout.on("data", data => log += data);
@@ -33,9 +34,12 @@ test("the Unity SDK", {skip, concurrency:true}, async t => {
   await Promise.all([
     game("keeps its key private, and arguments and answers as they are", async ({folder, raw, run, says}) => {
       // One entry, for this user, that is not inherited. Elsewhere the CLI itself refuses a folder that others can open.
-      if (process.platform === "win32")
-        assert.deepEqual(execFileSync("icacls", [folder]).toString().match(/[^\\\n]*:\(.*/g).map(entry => entry.trim()),
-          [userInfo().username + ":(OI)(CI)(F)"]);
+      if (process.platform === "win32") {
+        const user = execFileSync(join(process.env.SystemRoot, "System32/whoami.exe"), ["/user", "/fo", "csv", "/nh"]).toString();
+        execFileSync("icacls", [folder, "/save", folder + ".acl"]);
+        assert.equal(readFileSync(folder + ".acl", "utf16le").match(/D:.*/)[0].trim(), "D:P(A;OICI;FA;;;" + user.match(/S-1-[\d-]+/)[0] + ")");
+        rmSync(folder + ".acl");
+      }
       const text = "2026-12-31T18:46:00+09:00";
       assert.equal((await run("echo", {text})).message, text);
       const big = await run("big"), broken = await run("break");
@@ -56,6 +60,7 @@ test("the Unity SDK", {skip, concurrency:true}, async t => {
       assert.equal(await ask(key, "run break 262145", "{}".padEnd(262145)), 0);
       assert.equal((await run("count")).result.calls, 0);
       assert.notEqual(await ask(key, "run break 262144", "{}".padEnd(262144)), 0);
+      assert.equal((await run("count")).result.calls, 1);
     }),
     game("runs one action at a time", async ({run, says, tell}) => {
       await Promise.race([run("slow"), says("slow")]);
