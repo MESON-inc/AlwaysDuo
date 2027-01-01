@@ -9,11 +9,13 @@ namespace AlwaysDuo.Room
     public readonly struct PcWindow
     {
         public IntPtr Handle { get; }
+        public uint Process { get; }
         public string Title { get; }
 
-        public PcWindow(IntPtr handle, string title)
+        public PcWindow(IntPtr handle, uint process, string title)
         {
             Handle = handle;
+            Process = process;
             Title = title;
         }
     }
@@ -22,7 +24,7 @@ namespace AlwaysDuo.Room
     internal static class WindowTap
     {
         [UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Unicode)]
-        private delegate void Found(IntPtr window, string title);
+        private delegate void Found(IntPtr window, uint process, string title);
 
         private static readonly Found OnFound = Add; // Keeps the callback alive
         private static readonly List<PcWindow> List = new List<PcWindow>();
@@ -78,9 +80,9 @@ namespace AlwaysDuo.Room
         }
 
         [MonoPInvokeCallback(typeof(Found))]
-        private static void Add(IntPtr window, string title)
+        private static void Add(IntPtr window, uint process, string title)
         {
-            List.Add(new PcWindow(window, title));
+            List.Add(new PcWindow(window, process, title));
         }
 
         [DllImport("WindowTap")]

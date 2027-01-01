@@ -255,11 +255,14 @@ extern "C" void UNITY_INTERFACE_EXPORT UNITY_INTERFACE_API UnityPluginLoad(IUnit
 #define EXPORT extern "C" __declspec(dllexport)
 
 // Calls back with every window the player could choose.
-EXPORT void WindowTap_List(void (__stdcall* found)(HWND window, const wchar_t* title)) {
+EXPORT void WindowTap_List(void (__stdcall* found)(HWND window, DWORD process, const wchar_t* title)) {
     EnumWindows([](HWND window, LPARAM callback) -> BOOL {
         wchar_t title[256];
-        if (IsOffered(window) && GetWindowTextW(window, title, 256) > 0)
-            reinterpret_cast<void (__stdcall*)(HWND, const wchar_t*)>(callback)(window, title);
+        if (IsOffered(window) && GetWindowTextW(window, title, 256) > 0) {
+            DWORD process = 0;
+            GetWindowThreadProcessId(window, &process);
+            reinterpret_cast<void (__stdcall*)(HWND, DWORD, const wchar_t*)>(callback)(window, process, title);
+        }
         return TRUE;
     }, reinterpret_cast<LPARAM>(found));
 }

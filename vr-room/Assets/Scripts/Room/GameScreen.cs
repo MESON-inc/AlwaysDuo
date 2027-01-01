@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -11,14 +12,22 @@ namespace AlwaysDuo.Room
         private const float MaxHeight = 2.1f;
         private const float CenterHeight = 1.4f;
         private const float Frame = 0.02f;
+        private const float SearchSeconds = 1;
+        private const string NothingChosen = "映すゲームが選ばれていません\n\nPCの画面の左側「2. 大画面に映すゲーム」で選んでください";
+        private const string NoPicture = "ゲームの映像を待っています\n\n最小化していたら元に戻してください\n排他的フルスクリーンなら、ボーダーレスに変えてください";
+        private const string WindowGone = "ゲームのウィンドウが閉じました\n\nまた開けば、自動で映します";
 
         private Mesh _screen, _frame;
         private Material _material;
         private RenderTexture _picture;
         private int _shown;
+        private PcWindow _window;
+        private TextMesh _hint;
+        private float _untilSearch;
 
         public static Vector3 Center => new Vector3(0, CenterHeight, Radius);
-        public string Title { get; private set; }
+        /// <summary>The chosen window, also while it is gone. Null if none is chosen.</summary>
+        public string Title => _window.Title;
         public int ShownFrames => _shown;
 
         private void Awake()
@@ -26,23 +35,42 @@ namespace AlwaysDuo.Room
             _screen = Part("Screen", _material = Shapes.Glow(new Color(0.02f, 0.025f, 0.035f)));
             _frame = Part("Frame", Shapes.Glow(new Color(0.75f, 0.85f, 1)));
             Shape(16 / 9f);
+            _hint = new GameObject("Hint").AddComponent<TextMesh>();
+            _hint.transform.SetParent(transform, false);
+            _hint.transform.localPosition = Center + Vector3.back * 0.1f;
+            _hint.font = Font.CreateDynamicFontFromOSFont("Yu Gothic UI", 64);
+            _hint.GetComponent<MeshRenderer>().sharedMaterial = _hint.font.material;
+            _hint.fontSize = 64;
+            _hint.characterSize = 0.02f;
+            _hint.anchor = TextAnchor.MiddleCenter;
+            _hint.alignment = TextAlignment.Center;
+            _hint.color = new Color(0.75f, 0.8f, 0.88f);
+            _hint.text = NothingChosen;
         }
 
         public void Show(PcWindow window)
         {
             Hide();
-            Title = window.Title;
+            _window = window;
+            _hint.text = NoPicture;
+            Debug.Log("[AlwaysDuo] Big screen: window chosen");
             WindowTap.Start(window.Handle);
         }
 
         public void Hide()
         {
+            Darken(NothingChosen);
+            _window = default;
+        }
+
+        private void Darken(string hint)
+        {
             WindowTap.Stop();
             Release();
-            Title = null;
             _shown = 0;
             _material.mainTexture = Texture2D.whiteTexture;
             _material.color = new Color(0.02f, 0.025f, 0.035f);
+            _hint.text = hint;
         }
 
         private void Update()
@@ -54,12 +82,7 @@ namespace AlwaysDuo.Room
 
             if (!WindowTap.IsAlive)
             {
-                if (WindowTap.Status < 0)
-                {
-                    Debug.LogError($"[AlwaysDuo] Could not capture the window: 0x{WindowTap.Status:X8}");
-                }
-
-                Hide();
+                Follow();
                 return;
             }
 
@@ -80,8 +103,43 @@ namespace AlwaysDuo.Room
             _picture.GenerateMips();
         }
 
+        // Games replace their window when they change the resolution or start from a launcher.
+        private void Follow()
+        {
+            if (WindowTap.Status < 0)
+            {
+                Debug.LogError($"[AlwaysDuo] Could not capture the window: 0x{WindowTap.Status:X8}");
+                Darken($"このウィンドウは取り込めませんでした (0x{WindowTap.Status:X8})\n\n自動でやり直しています");
+                _untilSearch = SearchSeconds;
+            }
+            else if (_shown > 0)
+            {
+                Debug.Log("[AlwaysDuo] Big screen: the window is gone, looking for the next one");
+                Darken(WindowGone);
+                _untilSearch = 0;
+            }
+
+            _untilSearch -= Time.unscaledDeltaTime;
+            if (_untilSearch > 0)
+            {
+                return;
+            }
+
+            _untilSearch = SearchSeconds;
+            PcWindow next = WindowTap.Windows()
+                .Where(w => w.Process == _window.Process || w.Title == _window.Title)
+                .OrderByDescending(w => w.Title == _window.Title)
+                .ThenByDescending(w => w.Process == _window.Process)
+                .FirstOrDefault();
+            if (next.Title != null)
+            {
+                Show(next);
+            }
+        }
+
         private void Resize(Vector2Int size)
         {
+            Debug.Log($"[AlwaysDuo] Big screen: picture of {size.x} x {size.y}");
             Release();
             // Mipmaps keep small text calm when the head moves.
             _picture = new RenderTexture(size.x, size.y, 0, RenderTextureFormat.BGRA32, RenderTextureReadWrite.sRGB)
@@ -97,6 +155,7 @@ namespace AlwaysDuo.Room
             Shape((float)size.x / size.y);
             _material.mainTexture = _picture;
             _material.color = Color.white;
+            _hint.text = "";
         }
 
         private void OnDestroy()

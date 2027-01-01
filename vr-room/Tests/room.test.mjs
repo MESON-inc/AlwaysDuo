@@ -63,8 +63,12 @@ test("the AI moves the robot with the CLI", {skip, timeout:60000}, async t => {
 test("the big screen shows the chosen window", {skip, timeout:60000}, async t => {
   const title = "AlwaysDuo test picture " + process.pid;
   const [command, args] = powershell("window.ps1", title);
-  const window = spawn(command, args, {stdio:"inherit", windowsHide:true});
-  t.after(() => window.kill());
+  const open = () => {
+    const window = spawn(command, args, {stdio:"inherit", windowsHide:true});
+    t.after(() => window.kill());
+    return window;
+  };
+  const window = open();
   const {dir, cli, log} = start(t, "-connect", "-snapshot", "DIR", title);
   while (!existsSync(join(dir, "done.txt"))) await sleep(100);
   const colors = JSON.parse(execFileSync(...powershell("pixels.ps1", join(dir, "view.png"))));
@@ -80,5 +84,7 @@ test("the big screen shows the chosen window", {skip, timeout:60000}, async t =>
   assert.equal(await shows(), true);
   window.kill();
   while (await shows()) await sleep(100); // Goes dark when the game ends
+  open();
+  while (!await shows()) await sleep(100); // And comes back with its next window
   assert.doesNotMatch(log(), /^\w*(Exception|Error): |Could not capture/m);
 });

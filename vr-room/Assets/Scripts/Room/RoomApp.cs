@@ -128,7 +128,7 @@ namespace AlwaysDuo.Room
                 ["gesture"] = RobotActions.Name(robot.Gesture),
                 ["playerLooksAtYou"] = _robot.IsPlayerLooking,
                 ["voice"] = !_voice.IsListening ? "app_not_found" : robot.IsSpeaking ? "speaking" : "silent",
-                ["screenShowsGame"] = _screen.Title != null,
+                ["screenShowsGame"] = _screen.ShownFrames > 0,
                 ["playerIsInVr"] = _player.IsInVr,
             };
         }
