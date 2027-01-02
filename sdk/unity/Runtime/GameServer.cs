@@ -25,6 +25,7 @@ namespace AlwaysDuo
         private const int StartTimeoutMs = 5000;
 
         private readonly ActionList _actions;
+        private readonly GameTelemetry _telemetry;
         private readonly SynchronizationContext _main;
         private readonly Action<Exception> _report;
         private readonly string _game;
@@ -33,12 +34,14 @@ namespace AlwaysDuo
         private readonly TcpListener _listener = new TcpListener(IPAddress.Loopback, 0);
         private readonly HashSet<TcpClient> _clients = new HashSet<TcpClient>();
         private volatile bool _stopped;
+        public string SessionId => _folder.Session;
 
-        public GameServer(string game, string about, ActionList actions, SynchronizationContext main, Action<Exception> report)
+        public GameServer(string game, string about, ActionList actions, SynchronizationContext main, Action<Exception> report, GameTelemetry telemetry = null)
         {
             _game = game;
             _about = about ?? "";
             _actions = actions;
+            _telemetry = telemetry;
             _main = main ?? throw new InvalidOperationException("Start it from the main thread");
             _report = report;
             _listener.Start();
@@ -69,6 +72,7 @@ namespace AlwaysDuo
                 }
             }
 
+            _telemetry?.Dispose();
             _folder.Remove();
         }
 
@@ -129,6 +133,23 @@ namespace AlwaysDuo
                     {
                         reply = Describe();
                     }
+                    else if (request.Length == 3 && request[2] == "snapshot" && _telemetry != null)
+                    {
+                        timeout.Change(Timeout.Infinite, Timeout.Infinite);
+                        reply = await CaptureTelemetry(null, 0).ConfigureAwait(false);
+                    }
+                    else if (request.Length == 5 && request[2] == "events" && _telemetry != null &&
+                        long.TryParse(request[3], out long cursor) && cursor >= 0 &&
+                        int.TryParse(request[4], out int seconds) && seconds >= 1 && seconds <= 30)
+                    {
+                        timeout.Change(Timeout.Infinite, Timeout.Infinite);
+                        reply = await CaptureTelemetry(cursor, seconds).ConfigureAwait(false);
+                    }
+                    else if (request.Length == 4 && request[2] == "event-image" && _telemetry != null &&
+                        long.TryParse(request[3], out long eventSeq) && eventSeq > 0)
+                    {
+                        reply = _telemetry.ReadImage(eventSeq);
+                    }
                     else if (TryReadRunSize(request, out int size))
                     {
                         byte[] body = await ReadAsync(stream, size).ConfigureAwait(false);
@@ -185,7 +206,28 @@ namespace AlwaysDuo
                 ["game"] = _game,
                 ["about"] = _about,
                 ["actions"] = _actions.Describe(),
+                ["telemetry"] = _telemetry != null,
             };
+        }
+
+        private async Task<JObject> CaptureTelemetry(long? cursor, int seconds)
+        {
+            if (cursor.HasValue)
+                await _telemetry.WaitAsync(cursor.Value, seconds).ConfigureAwait(false);
+            if (_stopped) return Reply("offline", null);
+            var done = new TaskCompletionSource<JObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+            int claimed = 0;
+            _main.Post(_ =>
+            {
+                if (Interlocked.CompareExchange(ref claimed, 1, 0) != 0) return;
+                if (_stopped) { done.TrySetResult(Reply("offline", null)); return; }
+                try { done.TrySetResult(_telemetry.Read(cursor)); }
+                catch (Exception e) { _report(e); done.TrySetResult(Reply("unavailable", null)); }
+            }, null);
+            await Task.WhenAny(done.Task, Task.Delay(StartTimeoutMs)).ConfigureAwait(false);
+            if (Interlocked.CompareExchange(ref claimed, 1, 0) == 0)
+                return Reply("not_responding", null);
+            return await done.Task.ConfigureAwait(false);
         }
 
         /// <summary>One at a time, never queued: "busy" and "not_responding" mean that nothing was run.</summary>

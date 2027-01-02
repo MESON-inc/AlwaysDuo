@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using AlwaysDuo;
@@ -23,7 +24,19 @@ Add("slow", async args =>
     active--;
     return GameResult.Success("done");
 });
-GameServer Start() => new GameServer("Test", "", actions, main, e => Console.WriteLine("error " + e.Message));
+var player = new TelemetryPlayer();
+int frame = 0;
+var values = new Dictionary<string, StateValue> {
+    ["frame.counter"] = new StateValue { Id = "frame.counter", Read = () => frame, Label = "Frame" }
+};
+GameTelemetry telemetry = null;
+GameServer Start()
+{
+    telemetry = new GameTelemetry(values, () => frame, obj => ((TelemetryPlayer)obj).Active, message => Console.WriteLine("warning " + message));
+    telemetry.Bind(player);
+    telemetry.Bind(player);
+    return new GameServer("Test", "", actions, main, e => Console.WriteLine("error " + e.Message), telemetry);
+}
 GameServer server = Start();
 Console.WriteLine("ready");
 new Thread(() =>
@@ -33,6 +46,25 @@ new Thread(() =>
         main.Post(_ =>
         {
             if (command == "restart") { server.Dispose(); server = Start(); }
+            if (command == "stop") server.Dispose();
+            if (command.StartsWith("score ")) { frame++; player.Score = int.Parse(command.Substring(6)); }
+            if (command == "fall") { frame++; player.Fall(); }
+            if (command == "burst") for (int i = 0; i < 35; i++) { frame++; player.Fall(); }
+            if (command == "disable") player.Active = false;
+            if (command == "enable") player.Active = true;
+            if (command == "unbind") telemetry.RemoveWhere(obj => ReferenceEquals(obj, player));
+            if (command == "bind") telemetry.Bind(player);
+            if (command == "manual") telemetry.Emit("checkpoint.reached", "A");
+            if (command == "picture")
+            {
+                frame++;
+                long seq = telemetry.Emit("picture", "test");
+                byte[] jpeg = { 255, 216, 1, 2, 255, 217 };
+                if (telemetry.AttachImage(seq, frame+1, jpeg, 32, 32)) throw new Exception("Accepted wrong frame");
+                if (!telemetry.AttachImage(seq, frame, jpeg, 32, 32)) throw new Exception("Expected valid frame");
+                jpeg[2] = 99; // stored bytes must be immutable
+            }
+            if (command == "offthread") Task.Run(() => player.Fall()).GetAwaiter().GetResult();
             Console.WriteLine(command);
             if (command == "sleep") { Thread.Sleep(7000); actions.Unregister("echo"); }
         }, null);
@@ -46,4 +78,16 @@ internal sealed class MainThread : SynchronizationContext
     private readonly BlockingCollection<Action> _queue = new BlockingCollection<Action>();
     public override void Post(SendOrPostCallback d, object state) => _queue.Add(() => d(state));
     public void Run() { foreach (Action action in _queue.GetConsumingEnumerable()) action(); }
+}
+
+
+internal sealed class TelemetryPlayer
+{
+    [GameState("Score", Id = "score", Unit = "points")] public int Score { get; set; }
+    [GameState("Height", Unit = "m")] private float Height => 2.5f;
+    public string Secret => "not-shared";
+    [GameState] private string Unsupported => throw new Exception("private error");
+    [GameEvent("Fall", Id = "player.fell")] private event Action<int> Fell;
+    public bool Active = true;
+    public void Fall() => Fell?.Invoke(Score);
 }

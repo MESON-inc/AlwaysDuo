@@ -1,0 +1,92 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFile,execFileSync,spawn,spawnSync} from 'node:child_process';
+import {mkdtempSync,readdirSync,rmSync,readFileSync} from 'node:fs';
+import {once} from 'node:events';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {fileURLToPath} from 'node:url';
+import {setTimeout as sleep} from 'node:timers/promises';
+
+const path=name=>fileURLToPath(new URL('../../'+name,import.meta.url));
+const script=path('skill/alwaysduo-play-together/scripts/alwaysduo.mjs'),host=path('sdk/unity-tests/GameHost.csproj');
+
+test('SDK telemetry is explicit, event-first, bounded and session-scoped', {skip:spawnSync('dotnet',['--version']).status!==0,timeout:60000},async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'ad telemetry-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true,maxRetries:5}));
+  execFileSync('dotnet',['build',host,'-c','Release','-v','q','--artifacts-path',dir]);
+  const root=join(dir,'sessions'),env={...process.env,ALWAYSDUO_SESSIONS:root};
+  const child=spawn('dotnet',[join(dir,'bin/GameHost/release/GameHost.dll')],{env,stdio:['pipe','pipe','inherit'],timeout:50000,killSignal:'SIGKILL'});
+  t.after(async()=>{child.stdin.end();if(child.exitCode===null)await once(child,'close')});
+  let log='';
+  child.stdout.on('data',chunk=>log+=chunk);
+  const wait=async(text)=>{while(!log.includes(text))await once(child.stdout,'data')};
+  await wait('ready');
+  const tell=async text=>{
+    const before=log.length;
+    child.stdin.write(text+'\n');
+    while(!log.slice(before).includes(text+'\n'))await once(child.stdout,'data');
+  };
+  const cli=(...args)=>new Promise((resolve,reject)=>execFile(process.execPath,[script,...args],{env,timeout:15000},(err,out)=>{
+    try{resolve(JSON.parse(out))}catch{reject(err??Error(out))}
+  }));
+  const id=readdirSync(root)[0];
+  assert.equal((await cli('game',id)).telemetry,true);
+  const value=(res,key)=>res.state.values.find(v=>v.id===key)?.value;
+  const initial=await cli('game-state',id);
+  assert.equal(initial.status,'live');
+  assert.equal(initial.cursor,0);
+  assert.equal(value(initial,'score'),'0');
+  assert.equal(initial.state.values.find(v=>v.unit==='m').value,'2.5');
+  assert.equal(value(initial,'frame.counter'),'0');
+  assert.equal(value(initial,'Secret'),undefined);
+  assert.equal(value(initial,'Unsupported'),undefined);
+  assert.ok(!JSON.stringify(initial).includes('private error'));
+  await tell('score 12');
+  assert.equal((await cli('game-state',id)).cursor,0); // ordinary changes are silent.
+  const start=Date.now();
+  const waitForEvent=cli('game-watch',id,'0','5');
+  await sleep(250);
+  await tell('fall');
+  const event=await waitForEvent;
+  assert.ok(Date.now()-start<4500);
+  assert.equal(event.status,'event');
+  assert.equal(event.cursor,1);
+  assert.equal(event.events.length,1); // repeated Bind is idempotent.
+  assert.equal(event.events[0].type,'player.fell');
+  assert.equal(event.events[0].state.values.find(v=>v.id==='score').value,'12');
+  assert.equal(event.events[0].frame,event.events[0].state.frame);
+  assert.equal(event.events[0].at,event.events[0].state.at);
+  assert.equal(event.events[0].image,null);
+  await tell('score 3');
+  let tick=await cli('game-watch',id,'1','1');
+  assert.equal(tick.status,'tick');assert.equal(value(tick,'score'),'3');
+  await tell('disable');await tell('fall');assert.equal((await cli('game-state',id)).cursor,1);
+  await tell('enable');await tell('offthread');assert.equal((await cli('game-state',id)).cursor,1);
+  await tell('unbind');await tell('fall');assert.equal((await cli('game-state',id)).cursor,1);
+  await tell('bind');await tell('manual');
+  const manual=await cli('game-watch',id,'1','1');
+  assert.equal(manual.events[0].type,'checkpoint.reached');
+  assert.equal((await cli('game-look',id,'1')).status,'unavailable');
+  await tell('picture');
+  const picture=await cli('game-watch',id,'2','1');
+  assert.equal(picture.events[0].image.frame,picture.events[0].frame);
+  const image=await cli('game-look',id,'3');
+  assert.equal(image.status,'ok');
+  assert.deepEqual(readFileSync(image.image.path),Buffer.from([255,216,1,2,255,217]));
+  await tell('burst');
+  const backlog=await cli('game-watch',id,'0','1');
+  assert.equal(backlog.events.length,32);assert.equal(backlog.cursor,38);
+  assert.equal(backlog.missed,6);assert.equal(backlog.events[0].seq,7);
+  assert.equal((await cli('game-watch',id,'999','1')).status,'invalid_cursor');
+  assert.equal((await cli('game-look',id,'3')).status,'unavailable');
+  const inFlight=cli('game-watch',id,'38','10');
+  await sleep(250);await tell('restart');
+  assert.equal((await inFlight).status,'offline');
+  assert.equal((await cli('game-state',id)).status,'not_found');
+  const newId=readdirSync(root).find(name=>name.startsWith("game-"));
+  assert.notEqual(newId,id);const newState=await cli('game-state',newId);
+  assert.equal(newState.cursor,0);assert.deepEqual(newState.events,[]);
+  await tell('stop');
+  assert.equal((await cli('game-state',newId)).status,'offline');
+});
