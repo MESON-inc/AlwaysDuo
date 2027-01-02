@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Assets/Scripts/Reflexes/*.cs" />
+    <Compile Include="../Assets/Scripts/Room/SeatTimer.cs" />
   </ItemGroup>
 </Project>

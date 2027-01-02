@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.XR;
 using UnityEngine.XR.Management;
+using UnityEngine.XR.OpenXR;
 
 namespace AlwaysDuo.Room
 {
@@ -10,10 +11,9 @@ namespace AlwaysDuo.Room
     /// </summary>
     public sealed class PlayerHead : MonoBehaviour
     {
-        private const float SettleSeconds = 1;
-
         private Transform _seat; // Moves the tracking space
-        private float _tracked;
+        private readonly SeatTimer _timer = new SeatTimer();
+        private XRInputSubsystem _input;
 
         public Camera Camera { get; private set; }
         public bool IsInVr { get; private set; }
@@ -47,11 +47,18 @@ namespace AlwaysDuo.Room
             }
 
             manager.StartSubsystems();
-            _tracked = 0;
+            _input = manager.activeLoader.GetLoadedSubsystem<XRInputSubsystem>();
+            if (_input != null)
+            {
+                _input.trackingOriginUpdated += OnOriginMoved;
+            }
+
+            _timer.Restart();
             return IsInVr = true;
         }
 
-        public void Recenter()
+        /// <summary>Makes where the head is now the eyes of someone on the sofa: place, height and direction.</summary>
+        public void Recenter(string reason)
         {
             if (!IsInVr)
             {
@@ -62,16 +69,17 @@ namespace AlwaysDuo.Room
             Quaternion turn = Quaternion.Euler(0, -head.localEulerAngles.y, 0);
             _seat.localRotation = turn;
             _seat.localPosition = LivingRoom.PlayerEyes - turn * head.localPosition;
+            Debug.Log($"[AlwaysDuo] Seat: {reason}, head was {head.localPosition.y:0.00} m above the origin");
         }
 
         private void OnEnable()
         {
-            Application.onBeforeRender += Track; // Again with the latest pose
+            Application.onBeforeRender += TrackAgain; // Again with the latest pose
         }
 
         private void OnDisable()
         {
-            Application.onBeforeRender -= Track;
+            Application.onBeforeRender -= TrackAgain;
         }
 
         private void Update()
@@ -81,14 +89,12 @@ namespace AlwaysDuo.Room
                 return;
             }
 
-            bool isTracked = Track(out _);
-            if (isTracked && _tracked < SettleSeconds)
+            // Link does not tell whether the headset is worn, but it takes the focus away when it is
+            // off, and while the Meta menu is open. So closing that menu also sits the player down.
+            bool isWorn = OpenXRUtility.IsSessionFocused && OpenXRUtility.IsUserPresent;
+            if (_timer.Tick(isWorn, Track(), Time.unscaledDeltaTime))
             {
-                _tracked += Time.unscaledDeltaTime;
-                if (_tracked >= SettleSeconds)
-                {
-                    Recenter();
-                }
+                Recenter("headset settled");
             }
         }
 
@@ -96,30 +102,45 @@ namespace AlwaysDuo.Room
         {
             if (IsInVr)
             {
+                if (_input != null)
+                {
+                    _input.trackingOriginUpdated -= OnOriginMoved;
+                }
+
                 XRGeneralSettings.Instance.Manager.StopSubsystems();
                 XRGeneralSettings.Instance.Manager.DeinitializeLoader();
             }
         }
 
-        private void Track()
+        private void OnOriginMoved(XRInputSubsystem input)
+        {
+            Debug.Log("[AlwaysDuo] Seat: the headset moved its origin");
+            _timer.Restart();
+        }
+
+        private void TrackAgain()
         {
             if (IsInVr)
             {
-                Track(out _);
+                Track();
             }
         }
 
-        private bool Track(out Vector3 position)
+        // The headset can report a pose that it does not know yet, so ask whether it is a real one.
+        private bool Track()
         {
             InputDevice headset = InputDevices.GetDeviceAtXRNode(XRNode.CenterEye);
-            bool isTracked = headset.TryGetFeatureValue(CommonUsages.centerEyePosition, out position)
+            bool hasPose = headset.TryGetFeatureValue(CommonUsages.centerEyePosition, out Vector3 position)
                 & headset.TryGetFeatureValue(CommonUsages.centerEyeRotation, out Quaternion rotation);
-            if (isTracked)
+            if (hasPose)
             {
                 Camera.transform.SetLocalPositionAndRotation(position, rotation);
             }
 
-            return isTracked;
+            const InputTrackingState Needed = InputTrackingState.Position | InputTrackingState.Rotation;
+            return hasPose
+                && headset.TryGetFeatureValue(CommonUsages.trackingState, out InputTrackingState state)
+                && (state & Needed) == Needed;
         }
     }
 }

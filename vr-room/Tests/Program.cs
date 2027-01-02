@@ -127,4 +127,23 @@ Check("every emotion with every gesture moves without a jump, and ends", failure
     Check("the brain can overrule where it looks", Math.Abs(p.BodyYaw + p.HeadYaw) < 15);
 }
 
+{
+    var timer = new SeatTimer();
+    bool Wait(bool isWorn, bool isTracked, float seconds)
+    {
+        bool isSeated = false;
+        for (float t = 0; t < seconds; t += Dt) isSeated |= timer.Tick(isWorn, isTracked, Dt);
+        return isSeated;
+    }
+
+    Check("a headset on the desk does not set the seat", !Wait(false, true, 5));
+    Check("nor does a pose that is not tracked", !Wait(true, false, 5));
+    Check("nor a short moment", !Wait(true, true, 0.5f));
+    Check("a worn headset does", Wait(true, true, 1));
+    Check("only once, also when tracking is lost for a moment", !Wait(true, true, 5) && !Wait(true, false, 1) && !Wait(true, true, 5));
+    Check("again after taking it off", !Wait(false, true, 1) && Wait(true, true, 1.5f));
+    timer.Restart();
+    Check("again when the origin moved", Wait(true, true, 1.5f));
+}
+
 return failures == 0 ? 0 : 1;

@@ -1,7 +1,7 @@
 {
     "name": "AlwaysDuo.Room",
     "rootNamespace": "AlwaysDuo.Room",
-    "references": ["AlwaysDuo", "AlwaysDuo.Reflexes", "Unity.XR.Management"],
+    "references": ["AlwaysDuo", "AlwaysDuo.Reflexes", "Unity.XR.Management", "Unity.XR.OpenXR"],
     "includePlatforms": ["Editor", "WindowsStandalone64"],
     "overrideReferences": true,
     "precompiledReferences": ["Newtonsoft.Json.dll"]

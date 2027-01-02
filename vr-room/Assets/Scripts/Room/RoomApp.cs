@@ -165,9 +165,9 @@ namespace AlwaysDuo.Room
                     _player.TryEnterVr();
                 }
             }
-            else if (GUILayout.Button("正面を今の向きに合わせる"))
+            else if (GUILayout.Button("座った位置と正面を合わせる（スペースキー）"))
             {
-                _player.Recenter();
+                _player.Recenter("asked by the player");
             }
 
             GUILayout.Space(8);
@@ -219,6 +219,12 @@ namespace AlwaysDuo.Room
 
             GUILayout.Label($"今の気持ち: {RobotActions.Name(_robot.Reflexes.Emotion)} {_robot.Reflexes.Intensity:0.0}");
             GUILayout.EndArea();
+
+            // Last, so that a space typed into the text field is already used
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Space)
+            {
+                _player.Recenter("asked by the player");
+            }
         }
 
         private string VoiceStatus()
