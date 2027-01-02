@@ -6,18 +6,19 @@ import {setTimeout as sleep} from 'node:timers/promises'
 import {performance} from 'node:perf_hooks'
 import {openSession} from './session.mjs'
 import {windowWatch} from './window-watch.mjs'
+import {describeGame,isAction,runAction} from './game.mjs'
 
 const root=process.env.ALWAYSDUO_SESSIONS || join(homedir(),'.alwaysduo','sessions')
-const usage='Use discover, join [ID], watch CURSOR [1..60], observe [--high], replay [1..15] or stop'
+const usage='Use discover, join [ID], watch CURSOR [1..60], observe [--high], replay [1..15] or stop. Games with actions: game [ID], run ACTION [ID] [-]'
 const token=()=>randomUUID().replaceAll('-','')
 const text=reply=>reply?.toString()
 
-async function sessions(){
+async function sessions(kind='window'){
   const entries=await readdir(root,{withFileTypes:true}).catch(e=>{
     if(e.code==='ENOENT')return []
     throw e
   })
-  return entries.filter(d=>d.isDirectory() && /^window-[0-9a-f]{32}$/.test(d.name)).map(d=>d.name).sort()
+  return entries.filter(d=>d.isDirectory() && d.name.startsWith(kind+'-') && /^[a-z]+-[0-9a-f]{32}$/.test(d.name)).map(d=>d.name).sort()
 }
 async function discover(){
   const games=[],warnings=[]
@@ -92,8 +93,24 @@ async function watch({key,source},cursor,seconds){
   return {...value,cursor:key}
 }
 
-export async function main([command='discover',...args]){
+async function stdin(){
+  const chunks=[]
+  for await(const chunk of process.stdin)chunks.push(chunk)
+  return Buffer.concat(chunks).toString()
+}
+// Games that offer actions through the SDK. Independent of the shared window.
+async function game(command,args,read){
+  const input=command==='run' && args.at(-1)==='-'
+  const [action,id]=command==='run'?args.slice(0,input?-1:undefined):[null,...args]
+  if(args.length>(command==='game'?1:input?3:2) || (id!==undefined && !/^game-[0-9a-f]{32}$/.test(id)) ||
+      (command==='run' && !isAction(action)))throw Error(usage)
+  const dirs=(await sessions('game')).map(name=>join(root,name))
+  return command==='game'?describeGame(dirs,id):runAction(dirs,action,id,input?await read():undefined)
+}
+
+export async function main([command='discover',...args],read=stdin){
   if(command==='--help' && !args.length)return {help:'AlwaysDuo CLI. '+usage}
+  if(command==='game' || command==='run')return game(command,args,read)
   const [arg,seconds]=args
   if(args.length>({join:1,watch:2,observe:1,replay:1}[command]??0) ||
       !['discover','join','watch','observe','replay','stop'].includes(command))throw Error(usage)

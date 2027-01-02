@@ -12,16 +12,20 @@ async function privateDirectory(dir){
     throw Error('Unsafe IPC directory')
 }
 
-function exchange(port,key,command){
+function exchange(port,key,command,{body,timeout=1400}={}){
   return new Promise((resolve,reject)=>{
     const socket=connect({host:'127.0.0.1',port})
     const chunks=[]
-    let size=0
-    const fail=()=>{socket.destroy();reject(Error('Local IPC unavailable'))}
+    let size=0,sent=false
+    const fail=()=>{socket.destroy();reject(Object.assign(Error('Local IPC unavailable'),{sent}))}
     const max=command.startsWith('latest ')?8388608+65540:command.startsWith('image ')?8388608:1048576
-    socket.setTimeout(1400,fail)
+    socket.setTimeout(timeout,fail)
     socket.on('error',fail)
-    socket.on('connect',()=>socket.write('AD1 '+key+' '+command+'\n'))
+    socket.on('connect',()=>{
+      sent=true
+      socket.write('AD1 '+key+' '+command+'\n')
+      if(body?.length)socket.write(body)
+    })
     socket.on('data',data=>{
       size+=data.length
       if(size>max+4)return fail()
@@ -61,6 +65,8 @@ export async function localPeer(dir,sessionKey){
       }
     }
   }
+  // No retry. An action must never run twice, so the caller decides by error.sent.
+  const once=(command,options)=>exchange(port,key,command,options)
   const gallery=join(dirname(dir),'.client','images')
   async function image(suffix){
     if(!/^(?:[0-9]+|replay-[a-f0-9]{32})$/.test(String(suffix)))return null
@@ -81,5 +87,5 @@ export async function localPeer(dir,sessionKey){
       catch(e){if(attempt)throw e;await sleep(60)}
     }
   }
-  return {ask,image,saveImage,session:basename(dir).split('-')[1]}
+  return {ask,once,image,saveImage,session:basename(dir).split('-')[1]}
 }

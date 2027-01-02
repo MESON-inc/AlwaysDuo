@@ -1,0 +1,14 @@
+{
+  "name": "com.meson.alwaysduo",
+  "displayName": "AlwaysDuo",
+  "version": "0.1.0",
+  "unity": "2022.3",
+  "description": "Lets the player's AI read and act in your game through the actions you register. Works on the same PC, without a cloud connection.",
+  "license": "MIT",
+  "author": {
+    "name": "MESON, Inc."
+  },
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1"
+  }
+}

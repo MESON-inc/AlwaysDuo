@@ -27,6 +27,7 @@ What is shared
 - Pictures the AI opens become part of your conversation and are sent to its
   online service.
 - AlwaysDuo does not record audio, control the game or read its memory.
+  Only a game that includes the AlwaysDuo SDK can offer your AI actions.
 - Cloud connections use Cloudflare for requested images, up to 15 seconds of history and
   the game name. Local connections bypass the relay. Stopping keeps the registration.
 - The skill and CLI save images in %USERPROFILE%\.alwaysduo\sessions\.client\images.
