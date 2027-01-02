@@ -24,6 +24,7 @@ namespace AlwaysDuo.Room
         private VoiceTap _voice;
         private string _voiceApp;
         private Vector2 _scroll;
+        private bool _isFolded;
         private PcWindow[] _windows = Array.Empty<PcWindow>();
         private float _untilRefresh;
         private readonly SharedWindow _shared = new SharedWindow();
@@ -155,9 +156,34 @@ namespace AlwaysDuo.Room
         {
             float scale = Mathf.Max(1, Screen.height / 720f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
-            GUILayout.BeginArea(new Rect(12, 12, 380, Screen.height / scale - 24), GUI.skin.box);
+            if (!_isFolded)
+            {
+                DrawMenu(Screen.height / scale - 24);
+            }
+            else if (GUI.Button(new Rect(12, 12, 70, 24), "メニュー"))
+            {
+                _isFolded = false;
+            }
 
+            // Last, so that a space typed into the text field is already used
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Space)
+            {
+                _player.Recenter("asked by the player");
+            }
+        }
+
+        private void DrawMenu(float height)
+        {
+            GUILayout.BeginArea(new Rect(12, 12, 380, height), GUI.skin.box);
+
+            GUILayout.BeginHorizontal();
             GUILayout.Label("1. ヘッドセット");
+            if (GUILayout.Button("たたむ", GUILayout.Width(60)))
+            {
+                _isFolded = true;
+            }
+
+            GUILayout.EndHorizontal();
             if (!_player.IsInVr)
             {
                 if (GUILayout.Button("VRを開始（先にMeta Horizon Linkを接続）"))
@@ -219,12 +245,6 @@ namespace AlwaysDuo.Room
 
             GUILayout.Label($"今の気持ち: {RobotActions.Name(_robot.Reflexes.Emotion)} {_robot.Reflexes.Intensity:0.0}");
             GUILayout.EndArea();
-
-            // Last, so that a space typed into the text field is already used
-            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Space)
-            {
-                _player.Recenter("asked by the player");
-            }
         }
 
         private string VoiceStatus()
