@@ -74,3 +74,34 @@ It waits first and captures afterwards, so nothing is queued while the AI is thi
 A picture is accepted if it is at most 500 ms old when it is received, saved and confirmed.
 Otherwise the CLI asks once more, then returns `image: null` and `imageError: "stale_capture"`.
 `watchTiming` in the result shows each step as Unix time in milliseconds.
+
+### SDK telemetry extension (local AD1)
+
+A game advertising `telemetry: true` in its `state` response also supports these
+authenticated one-request-per-connection operations. The existing action and
+window commands are unchanged. Older games without the flag return
+`not_supported` through the CLI without sending these commands.
+
+| Request | Reply |
+|---|---|
+| `snapshot` | `status: live`, `state: {at, frame, values}`, current `cursor`, empty `events`; starts at the current sequence |
+| `events CURSOR SECONDS` | Cursor in the same session; waits 1–30 seconds, returns `event` immediately on a newer event, or `tick` with fresh state |
+| `event-image SEQ` | `ok`, event seq, bounded JPEG metadata and Base64 data **only** if the game attached that exact event frame; otherwise `unavailable` |
+
+The CLI commands are `game-state ID`, `game-watch ID CURSOR [1..30]`, and
+`game-look ID EVENT_SEQ`. The CLI requires the session ID, preserves the event
+cursor, and writes an attached JPEG to its existing private local image gallery
+(removing the Base64 from the printed output). State and event values are
+explicitly shared scalars: `{source,id,label,unit,value}`; at most 16, with
+length limits. `at` is Unix milliseconds and `frame` is the game's capture-frame
+number. Event entries have `seq,type,detail,source,at,frame,state,image`
+where `state` is the snapshot at emission time and `image` is null unless
+the game supplied an exact-frame attachment. The top-level state is current;
+it is not the event snapshot. The bounded queue keeps the last 32 events;
+`missed` is the count of newer events no longer retained. Up to eight JPEGs
+(max 512 KiB each) are kept in memory. A missing image is never substituted
+with a current screen or replay image. A stale cursor above the current sequence
+returns `invalid_cursor`; a different/restarted game requires a new ID and
+snapshot. A paused Unity thread may return `not_responding`. Stop closes all
+active waits, removes the endpoint and discards telemetry and images.
+The SDK does not stream automatically into MCP/Cloudflare.
